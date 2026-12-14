@@ -4,6 +4,7 @@ import React from "react";
 import { PageWrapper as BasePageWrapper } from "@workspace/ui";
 import { NotificationBell } from "./affiliate/notification-bell";
 import { OnboardingTourButton } from "./shared/onboarding-tour-button";
+import { TutorialsModal } from "./shared/tutorials/tutorials-modal";
 import type { OnboardingTourId } from "@/constants/onboarding-tours";
 
 type Props = React.ComponentProps<typeof BasePageWrapper> & {
@@ -22,6 +23,7 @@ export function PageWrapper({
       rightHeaderActions={
         <div className="flex items-center gap-2">
           <NotificationBell />
+          <TutorialsModal />
           {tourId && (
             <OnboardingTourButton tourId={tourId} autoStart={autoStartTour} />
           )}

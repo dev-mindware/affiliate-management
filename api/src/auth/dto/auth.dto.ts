@@ -73,3 +73,10 @@ export class ResetPasswordDto {
   @MinLength(6)
   new_password!: string;
 }
+
+export class ChangePasswordDto {
+  @ApiProperty({ example: "nova-senha-segura-123" })
+  @IsString()
+  @MinLength(6)
+  new_password!: string;
+}

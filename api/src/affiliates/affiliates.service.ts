@@ -251,6 +251,7 @@ export class AffiliatesService {
     return affiliateDto(await this.prisma.affiliate.update({
       where: { id },
       data: {
+        ...(body.nome_completo ? { nomeCompleto: body.nome_completo } : {}),
         telefone: body.telefone,
         contaBancaria: body.conta_bancaria,
         banco: body.banco,

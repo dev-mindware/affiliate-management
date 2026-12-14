@@ -4,7 +4,7 @@ import type { Response } from "express";
 import { AuthService } from "./auth.service";
 import { CurrentUser } from "./decorators/current-user.decorator";
 import { Public } from "./decorators/public.decorator";
-import { ForgotPasswordDto, FormLoginDto, LoginDto, RegisterDto, ResetPasswordDto } from "./dto/auth.dto";
+import { ForgotPasswordDto, FormLoginDto, LoginDto, RegisterDto, ResetPasswordDto, ChangePasswordDto } from "./dto/auth.dto";
 
 @ApiTags("auth")
 @Controller("auth")
@@ -75,6 +75,15 @@ export class AuthController {
   @ApiResponse({ status: 400, description: "Invalid or expired token." })
   resetPassword(@Body() body: ResetPasswordDto) {
     return this.auth.resetPassword(body.token, body.new_password);
+  }
+
+  @ApiBearerAuth()
+  @Post("change-password")
+  @ApiOperation({ summary: "Change current user password", description: "Updates the password for the currently authenticated user." })
+  @ApiResponse({ status: 200, description: "Password successfully updated." })
+  @ApiResponse({ status: 400, description: "Validation error." })
+  changePassword(@CurrentUser() user: any, @Body() body: ChangePasswordDto) {
+    return this.auth.changePassword(user.id, body.new_password);
   }
 
   @ApiBearerAuth()

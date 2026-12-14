@@ -29,10 +29,21 @@ import { useState, useEffect, useMemo } from "react";
 import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@workspace/utils";
+import { profileService } from "@/services/profile-service";
+import { ibanSchema } from "@/schemas/register";
 import {
   ONBOARDING_TOURS,
   OnboardingTourId,
 } from "@/constants/onboarding-tours";
+
+const BANK_OPTIONS = [
+  { label: "BAI — Banco Angolano de Investimentos", value: "BAI", prefix: "AO06.0040." },
+  { label: "BFA — Banco de Fomento Angola", value: "BFA", prefix: "AO06.0006." },
+  { label: "BIC — Banco BIC", value: "BIC", prefix: "AO06.0051." },
+  { label: "ATLANTICO — Banco Millennium Atlântico", value: "ATLANTICO", prefix: "AO06.0055." },
+  { label: "BCI — Banco de Comércio e Indústria", value: "BCI", prefix: "AO06.0005." },
+  { label: "SOL — Banco Sol", value: "SOL", prefix: "AO06.0044." },
+];
 
 type SectionKey = "profile" | "appearance" | "tours";
 
@@ -119,26 +130,62 @@ export function SettingsContent() {
   const [formData, setFormData] = useState({
     nome_completo: "",
     telefone: "",
+    banco: "",
+    conta_bancaria: "",
   });
+
+  const [passwordForm, setPasswordForm] = useState({
+    newPassword: "",
+    confirmPassword: "",
+  });
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
 
   useEffect(() => {
     if (profile) {
       setFormData({
         nome_completo: profile.nome_completo || "",
         telefone: profile.telefone || "",
+        banco: profile.banco || "",
+        conta_bancaria: profile.conta_bancaria || "",
       });
     }
   }, [profile]);
 
   const handleSave = async () => {
+    const ibanCheck = ibanSchema.safeParse(formData.conta_bancaria);
+    if (!ibanCheck.success) {
+      toast.error(ibanCheck.error.issues[0]?.message || "IBAN inválido.");
+      return;
+    }
     update(formData, {
       onSuccess: () => {
         toast.success("Perfil atualizado com sucesso!");
       },
       onError: (error: any) => {
-        toast.error(error.response?.data?.detail || "Erro ao atualizar perfil.");
+        toast.error(error.response?.data?.detail || error.response?.data?.message || "Erro ao atualizar perfil.");
       },
     });
+  };
+
+  const handleChangePassword = async () => {
+    if (passwordForm.newPassword.trim().length < 6) {
+      toast.error("A nova senha deve ter pelo menos 6 caracteres.");
+      return;
+    }
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      toast.error("As senhas não coincidem.");
+      return;
+    }
+    setIsChangingPassword(true);
+    try {
+      await profileService.changePassword(passwordForm.newPassword);
+      setPasswordForm({ newPassword: "", confirmPassword: "" });
+      toast.success("Senha alterada com sucesso!");
+    } catch (error: any) {
+      toast.error(error?.response?.data?.detail || error?.response?.data?.message || "Erro ao alterar senha.");
+    } finally {
+      setIsChangingPassword(false);
+    }
   };
 
   const initials = useMemo(() => {
@@ -295,6 +342,43 @@ export function SettingsContent() {
                       <Input value={profile?.email || user?.email || ""} disabled />
                     </FieldContent>
                   </Field>
+                  <Field>
+                    <FieldLabel htmlFor="settings-bank">Banco</FieldLabel>
+                    <FieldContent>
+                      <select
+                        id="settings-bank"
+                        value={formData.banco}
+                        onChange={(e) => {
+                          const bank = e.target.value;
+                          const preset = BANK_OPTIONS.find((b) => b.value === bank);
+                          setFormData((prev) => ({
+                            ...prev,
+                            banco: bank,
+                            conta_bancaria: !prev.conta_bancaria && preset ? preset.prefix : prev.conta_bancaria,
+                          }));
+                        }}
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <option value="">Seleccionar banco</option>
+                        {BANK_OPTIONS.map((b) => (
+                          <option key={b.value} value={b.value}>
+                            {b.label}
+                          </option>
+                        ))}
+                      </select>
+                    </FieldContent>
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="settings-iban">IBAN / Conta Bancária</FieldLabel>
+                    <FieldContent>
+                      <Input
+                        id="settings-iban"
+                        value={formData.conta_bancaria}
+                        placeholder="AO06.0040.0000.5660.0824.1017.4"
+                        onChange={(e) => setFormData({ ...formData, conta_bancaria: e.target.value })}
+                      />
+                    </FieldContent>
+                  </Field>
                   <Field className="sm:col-span-2">
                     <FieldLabel>Código de Afiliado</FieldLabel>
                     <FieldContent>
@@ -331,21 +415,39 @@ export function SettingsContent() {
                     <h3 className="text-base font-semibold">Segurança</h3>
                     <p className="text-sm text-muted-foreground">Alterar sua senha de acesso.</p>
                   </div>
-                  <Button variant="outline" type="button" className="w-full sm:w-auto">
+                  <Button
+                    variant="outline"
+                    type="button"
+                    onClick={handleChangePassword}
+                    loading={isChangingPassword}
+                    className="w-full sm:w-auto"
+                  >
                     Alterar Senha
                   </Button>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field>
-                    <FieldLabel>Nova Senha</FieldLabel>
+                    <FieldLabel htmlFor="settings-new-password">Nova Senha</FieldLabel>
                     <FieldContent>
-                      <Input type="password" placeholder="••••••••" />
+                      <Input
+                        id="settings-new-password"
+                        type="password"
+                        placeholder="••••••••"
+                        value={passwordForm.newPassword}
+                        onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+                      />
                     </FieldContent>
                   </Field>
                   <Field>
-                    <FieldLabel>Confirmar Nova Senha</FieldLabel>
+                    <FieldLabel htmlFor="settings-confirm-password">Confirmar Nova Senha</FieldLabel>
                     <FieldContent>
-                      <Input type="password" placeholder="••••••••" />
+                      <Input
+                        id="settings-confirm-password"
+                        type="password"
+                        placeholder="••••••••"
+                        value={passwordForm.confirmPassword}
+                        onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
+                      />
                     </FieldContent>
                   </Field>
                 </div>

@@ -2,3 +2,8 @@
 graphify-out/
 .graphify*
 .agents/
+
+# Tutorial Video Artifacts
+frontend/tutorials/output/
+frontend/tutorials/.cache/
+frontend/tutorials/raw/

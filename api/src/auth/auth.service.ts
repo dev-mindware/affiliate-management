@@ -256,6 +256,23 @@ export class AuthService implements OnModuleInit {
     };
   }
 
+  async changePassword(userId: string, newPassword: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user || !user.isActive) {
+      throw new BadRequestException("Utilizador inválido ou inativo.");
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash },
+    });
+
+    return {
+      message: "Palavra-passe alterada com sucesso!",
+    };
+  }
+
   async ensureAdmin(email: string, password: string) {
     const exists = await this.prisma.user.findUnique({ where: { email } });
     if (exists) return exists;

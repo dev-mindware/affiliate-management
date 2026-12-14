@@ -7,4 +7,7 @@ export const profileService = {
   updateProfile: async (data: any) => {
     return api.patch("/affiliate/profile", data);
   },
+  changePassword: async (new_password: string) => {
+    return api.post("/auth/change-password", { new_password });
+  },
 };

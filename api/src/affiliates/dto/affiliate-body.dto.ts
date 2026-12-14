@@ -76,6 +76,12 @@ export class AffiliateStatusBodyDto {
 }
 
 export class AffiliateProfileBodyDto {
+  @ApiPropertyOptional({ example: "João Cardoso" })
+  @IsOptional()
+  @IsString()
+  @MinLength(3)
+  nome_completo?: string;
+
   @ApiPropertyOptional({ example: "+244 923 000 000" })
   @IsOptional()
   @IsString()
