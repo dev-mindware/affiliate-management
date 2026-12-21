@@ -35,9 +35,9 @@ export function PartnerQuickActions({
         <div className="grid grid-cols-1 gap-2 py-1">
           {actions.map((act) => {
             const isPrimary = act.variant === "default";
-            const classes = `flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold border transition-all text-left w-full ${
+            const classes = `flex items-center gap-2.5 px-3 py-2.5 rounded-md text-xs font-semibold border transition-all text-left w-full ${
               isPrimary
-                ? "bg-primary text-primary-foreground border-primary hover:bg-primary/90 shadow-soft-sm"
+                ? "bg-primary text-primary-foreground border-primary hover:bg-primary/90 shadow-xs"
                 : "bg-card text-foreground border-border hover:bg-muted/70 hover:border-primary/40"
             }`;
 
@@ -67,4 +67,3 @@ export function PartnerQuickActions({
     </OverviewSectionCard>
   );
 }
-

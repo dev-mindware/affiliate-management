@@ -220,7 +220,7 @@ export function ClientsPageContent() {
       {/* Desktop & Mobile Search + Filters */}
       <div
         data-tour="clients-search"
-        className="flex flex-col md:grid md:grid-cols-3 gap-3 bg-card p-4 rounded-2xl border shadow-soft-sm"
+        className="flex flex-col md:grid md:grid-cols-3 gap-3 bg-card p-3.5 rounded-lg border"
       >
         <div className="flex items-center gap-2 md:contents">
           <div className="flex-1">
@@ -246,7 +246,7 @@ export function ClientsPageContent() {
                   )}
                 </Button>
               </SheetTrigger>
-              <SheetContent side="bottom" className="rounded-t-2xl p-6 max-h-[85dvh] flex flex-col gap-5">
+              <SheetContent side="bottom" className="rounded-t-lg p-6 max-h-[85dvh] flex flex-col gap-5">
                 <SheetHeader>
                   <SheetTitle>Filtrar Clientes</SheetTitle>
                 </SheetHeader>
@@ -337,7 +337,7 @@ export function ClientsPageContent() {
         </div>
       </div>
 
-      <div data-tour="anti-churn-badge" className="rounded-2xl border bg-card p-3.5 flex items-center justify-between gap-3 text-xs shadow-soft-sm">
+      <div data-tour="anti-churn-badge" className="rounded-lg border bg-card p-3.5 flex items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2">
           <Icon name="ShieldAlert" className="size-4 text-primary shrink-0" />
           <span className="text-muted-foreground">

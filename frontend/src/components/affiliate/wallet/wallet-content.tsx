@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useWallet, useWithdrawalRequests, useWalletChart, useProfile } from "@/hooks/affiliate";
 import {
   Button,
@@ -47,7 +46,7 @@ function WithdrawalActivityItem({ item }: { item: any }) {
 
   return (
     <div className="flex items-center gap-3 py-3 border-b last:border-b-0">
-      <div className={cn("flex items-center justify-center h-10 w-10 rounded-2xl shrink-0", cfg.bgColor)}>
+      <div className={cn("flex items-center justify-center h-9 w-9 rounded-md shrink-0", cfg.bgColor)}>
         <Icon name={cfg.icon as any} className={cn("size-4", cfg.color)} />
       </div>
       <div className="flex-1 min-w-0">
@@ -74,14 +73,13 @@ export function WalletContent() {
 
   if (isLoadingWallet) {
     return (
-      <div className="space-y-4 animate-in fade-in duration-500">
-        <Skeleton className="h-44 w-full rounded-2xl" />
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <Skeleton className="h-28 w-full rounded-2xl" />
-          <Skeleton className="h-28 w-full rounded-2xl" />
-          <Skeleton className="h-28 w-full rounded-2xl hidden sm:block" />
+      <div className="flex flex-col gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <Skeleton className="h-32 w-full rounded-lg" />
+          <Skeleton className="h-32 w-full rounded-lg" />
+          <Skeleton className="h-32 w-full rounded-lg" />
         </div>
-        <Skeleton className="h-56 w-full rounded-2xl" />
+        <Skeleton className="h-60 w-full rounded-lg" />
       </div>
     );
   }
@@ -89,7 +87,7 @@ export function WalletContent() {
   const columns: Column<any>[] = [
     { key: "data_solicitacao", header: "Data", render: (_, item) => <div className="text-sm">{formatDate(item.created_at)}</div> },
     { key: "valor", header: "Valor", render: (_, item) => <div className="text-sm font-medium">{formatCurrency(item.valor)}</div> },
-    { key: "status", header: "Status", render: (_, item) => <ItemStatusBadge status={item.status} /> },
+    { key: "status", header: "Estado", render: (_, item) => <ItemStatusBadge status={item.status} /> },
     { key: "conta", header: "Conta Bancária", render: (_, item) => <div className="text-sm text-muted-foreground">{[item.banco, item.conta_bancaria].filter(Boolean).join(" - ") || "—"}</div> },
     {
       key: "comprovativo",
@@ -106,27 +104,25 @@ export function WalletContent() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-5 md:gap-6">
       {/* ── KPIs da Carteira ── */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div data-tour="wallet-available" className="rounded-2xl border bg-card p-5 shadow-soft-sm flex flex-col justify-between gap-3">
+        <div data-tour="wallet-available" className="rounded-lg border bg-card p-4 flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-              Saldo Disponível
-            </span>
-            <div className="size-8 rounded-xl bg-primary/10 flex items-center justify-center">
+            <span className="text-xs font-medium text-muted-foreground">Saldo Disponível</span>
+            <div className="size-7 rounded-md bg-primary/10 flex items-center justify-center">
               <Icon name="Wallet" className="size-4 text-primary" />
             </div>
           </div>
           <div>
-            <p className="text-2xl font-extrabold text-foreground">{formatCurrency(wallet?.saldo_disponivel ?? 0)}</p>
+            <p className="text-2xl font-bold text-foreground tabular-nums">{formatCurrency(wallet?.saldo_disponivel ?? 0)}</p>
             <p className="text-xs text-muted-foreground mt-0.5">
               Limiar Mínimo: {formatCurrency(WITHDRAWAL_MINIMUM)}
             </p>
           </div>
           <Button
             data-tour="btn-request-withdrawal"
-            className="w-full min-h-10"
+            className="w-full"
             size="sm"
             onClick={() => openModal("request-withdrawal")}
             disabled={!canWithdraw}
@@ -191,7 +187,7 @@ export function WalletContent() {
         }
       >
         {isLoadingChart ? (
-          <Skeleton className="h-56 w-full rounded-xl" />
+          <Skeleton className="h-56 w-full rounded-md" />
         ) : (
           <ChartContainer config={chartConfig} className="h-56 w-full">
             <AreaChart data={chartData ?? []} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
@@ -227,7 +223,7 @@ export function WalletContent() {
                 type="monotone"
                 dataKey={chartTab}
                 stroke={chartTab === "earned" ? "var(--primary)" : "var(--muted-foreground)"}
-                strokeWidth={2.5}
+                strokeWidth={2}
                 fill="url(#wallet-chart-fill)"
                 dot={{
                   r: 3.5,
@@ -246,13 +242,13 @@ export function WalletContent() {
           {isLoadingWithdrawals ? (
             <div className="space-y-2">
               {[...Array(3)].map((_, i) => (
-                <Skeleton key={i} className="h-16 w-full rounded-xl" />
+                <Skeleton key={i} className="h-16 w-full rounded-md" />
               ))}
             </div>
           ) : !withdrawals || withdrawals.length === 0 ? (
             <div className="flex flex-col items-center py-8 gap-3 text-muted-foreground">
-              <div className="h-12 w-12 rounded-2xl bg-muted flex items-center justify-center">
-                <Icon name="History" className="h-6 w-6" />
+              <div className="h-11 w-11 rounded-md bg-muted flex items-center justify-center">
+                <Icon name="History" className="h-5 w-5" />
               </div>
               <p className="text-xs text-center">
                 Nenhuma solicitação de saque ainda.

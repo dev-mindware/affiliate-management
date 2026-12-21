@@ -28,17 +28,20 @@ export function OverviewSectionCard({
   children,
 }: OverviewSectionCardProps) {
   return (
-    <Card data-tour={dataTour} className={cn("flex flex-col h-full gap-0 py-4 rounded-2xl shadow-soft-sm", className)}>
-      <CardHeader className="flex flex-row items-center justify-between gap-2 px-4 sm:px-5 pb-3">
-        <CardTitle className="flex items-center gap-2.5 text-base font-semibold">
-          <span className="flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
+    <Card
+      data-tour={dataTour}
+      className={cn("flex flex-col h-full gap-0 py-4 rounded-lg shadow-none", className)}
+    >
+      <CardHeader className="flex flex-row items-center justify-between gap-2 px-4 pb-3">
+        <CardTitle className="flex items-center gap-2 text-base font-semibold min-w-0">
+          <span className="flex size-8 items-center justify-center rounded-md bg-primary/10 text-primary shrink-0">
             <Icon name={icon} className="size-4" />
           </span>
           <span className="truncate">{title}</span>
         </CardTitle>
 
         {headerAction ? (
-          headerAction
+          <div className="shrink-0">{headerAction}</div>
         ) : href ? (
           <Link
             href={href}
@@ -50,8 +53,7 @@ export function OverviewSectionCard({
         ) : null}
       </CardHeader>
 
-      <CardContent className="flex-1 px-4 sm:px-5">{children}</CardContent>
+      <CardContent className="flex-1 px-4">{children}</CardContent>
     </Card>
   );
 }
-

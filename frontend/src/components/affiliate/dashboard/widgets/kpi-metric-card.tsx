@@ -24,13 +24,6 @@ const VARIANT_ICON_STYLES: Record<NonNullable<KpiMetricCardProps["variant"]>, st
   muted: "bg-muted text-muted-foreground group-hover:bg-muted/80",
 };
 
-const VARIANT_BADGE_STYLES: Record<NonNullable<KpiMetricCardProps["variant"]>, string> = {
-  primary: "bg-primary/10 text-primary",
-  emerald: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-  amber: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-  muted: "bg-muted text-muted-foreground",
-};
-
 export function KpiMetricCard({
   label,
   value,
@@ -54,18 +47,16 @@ export function KpiMetricCard({
       data-tour={dataTour}
       onClick={onClick}
       className={cn(
-        "p-4 rounded-2xl border border-border shadow-soft-sm relative overflow-hidden group hover:border-primary/40 transition-all bg-card flex flex-col justify-between gap-2 min-h-[120px]",
+        "p-4 rounded-lg border border-border shadow-none relative overflow-hidden group hover:border-primary/40 transition-all bg-gradient-to-t from-primary/[0.02] to-card flex flex-col justify-between gap-2 min-h-[116px]",
         onClick && "cursor-pointer active:scale-[0.99]",
         className,
       )}
     >
       <div className="flex items-center justify-between text-xs text-muted-foreground font-medium">
-        <span className="truncate pr-2 uppercase tracking-wide text-[11px] font-semibold">
-          {label}
-        </span>
+        <span className="truncate pr-2">{label}</span>
         <div
           className={cn(
-            "p-1.5 rounded-xl transition-colors shrink-0 flex items-center justify-center size-8",
+            "p-1.5 rounded-md transition-colors shrink-0 flex items-center justify-center size-7",
             VARIANT_ICON_STYLES[variant],
           )}
         >
@@ -73,25 +64,14 @@ export function KpiMetricCard({
         </div>
       </div>
 
-      <div className="my-0.5">
-        <h4 className="text-base sm:text-xl md:text-2xl font-bold tracking-tight text-foreground truncate">
+      <div>
+        <h4 className="text-lg sm:text-xl md:text-2xl font-bold tracking-tight text-foreground truncate tabular-nums">
           {formattedValue}
         </h4>
+        {badgeText && (
+          <p className="text-xs text-muted-foreground mt-1 truncate">{badgeText}</p>
+        )}
       </div>
-
-      {badgeText && (
-        <div className="flex items-center">
-          <span
-            className={cn(
-              "inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-semibold px-2.5 py-0.5 rounded-full truncate",
-              VARIANT_BADGE_STYLES[variant],
-            )}
-          >
-            {badgeText}
-          </span>
-        </div>
-      )}
     </Card>
   );
 }
-

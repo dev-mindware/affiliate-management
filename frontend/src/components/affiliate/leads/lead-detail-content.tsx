@@ -10,7 +10,7 @@ export function LeadDetailContent({ id }: { id: string }) {
   const lead = leads?.find((item) => String(item.id) === id);
 
   if (isLoading) {
-    return <Skeleton className="h-64 w-full rounded-2xl" />;
+    return <Skeleton className="h-64 w-full rounded-lg" />;
   }
 
   return (
@@ -24,11 +24,11 @@ export function LeadDetailContent({ id }: { id: string }) {
       </Link>
 
       {!lead ? (
-        <div className="rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground shadow-soft-sm">
+        <div className="rounded-lg border bg-card p-6 text-center text-sm text-muted-foreground">
           Lead não encontrado.
         </div>
       ) : (
-        <div className="rounded-2xl border bg-card p-5 sm:p-6 shadow-soft-md space-y-6">
+        <div className="rounded-lg border bg-card p-5 sm:p-6 space-y-6">
           <div className="flex items-start justify-between gap-3 border-b pb-4">
             <div>
               <h2 className="text-lg sm:text-xl font-bold text-foreground">{lead.client_nome}</h2>

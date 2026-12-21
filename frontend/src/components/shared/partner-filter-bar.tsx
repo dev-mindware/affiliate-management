@@ -73,7 +73,7 @@ export function PartnerFilterBar({
   };
 
   return (
-    <div className="flex flex-col md:flex-row md:items-center gap-3 bg-card p-4 rounded-2xl border shadow-soft-sm">
+    <div className="flex flex-col md:flex-row md:items-center gap-3 bg-card p-3.5 rounded-lg border">
       <div className="flex items-center gap-2 flex-1">
         <div className="flex-1">
           <Input
@@ -98,7 +98,7 @@ export function PartnerFilterBar({
                 )}
               </Button>
             </SheetTrigger>
-            <SheetContent side="bottom" className="rounded-t-2xl p-6 max-h-[85dvh] flex flex-col gap-5">
+            <SheetContent side="bottom" className="rounded-t-lg p-6 max-h-[85dvh] flex flex-col gap-5">
               <SheetHeader>
                 <SheetTitle>Filtrar Registos</SheetTitle>
               </SheetHeader>
