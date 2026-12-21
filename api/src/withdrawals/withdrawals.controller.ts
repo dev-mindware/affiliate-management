@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, Post, Query, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
+import { IdempotencyInterceptor } from "../common/interceptors/idempotency.interceptor";
 import { ApiBearerAuth, ApiTags, ApiOperation, ApiResponse, ApiParam, ApiConsumes } from "@nestjs/swagger";
 import { UserRole } from "@prisma/client";
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
@@ -35,7 +36,7 @@ export class WithdrawalsController {
 
   @Roles(UserRole.ADMIN)
   @Post("admin/withdrawals/:id/approve")
-  @UseInterceptors(FileInterceptor("file"))
+  @UseInterceptors(IdempotencyInterceptor, FileInterceptor("file"))
   @ApiConsumes("multipart/form-data")
   @ApiOperation({ summary: "Approve a withdrawal request (Admin)", description: "Approve an affiliate's pending withdrawal request, confirming the financial transaction. Optionally attach a payment proof (comprovativo). Access restricted to Administrator role." })
   @ApiParam({ name: "id", description: "The unique identifier of the withdrawal request." })
@@ -49,6 +50,7 @@ export class WithdrawalsController {
 
   @Roles(UserRole.ADMIN)
   @Post("admin/withdrawals/:id/reject")
+  @UseInterceptors(IdempotencyInterceptor)
   @ApiOperation({ summary: "Reject a withdrawal request (Admin)", description: "Reject an affiliate's pending withdrawal request, providing reasons/notes. Reserved funds will be returned to the affiliate's available balance. Access restricted to Administrator role." })
   @ApiParam({ name: "id", description: "The unique identifier of the withdrawal request." })
   @ApiResponse({ status: 200, description: "Withdrawal request rejected successfully." })

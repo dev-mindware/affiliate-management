@@ -13,6 +13,11 @@ import {
 import {
   Button,
   Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Field,
   FieldLabel,
   FieldContent,
@@ -322,6 +327,7 @@ export function SettingsContent() {
                     <FieldLabel>Nome Completo</FieldLabel>
                     <FieldContent>
                       <Input
+                        placeholder="Introduza o seu nome completo"
                         value={formData.nome_completo}
                         onChange={(e) => setFormData({ ...formData, nome_completo: e.target.value })}
                       />
@@ -331,6 +337,7 @@ export function SettingsContent() {
                     <FieldLabel>Telefone</FieldLabel>
                     <FieldContent>
                       <Input
+                        placeholder="Ex: +244 923 000 000"
                         value={formData.telefone}
                         onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
                       />
@@ -339,17 +346,20 @@ export function SettingsContent() {
                   <Field className="sm:col-span-2">
                     <FieldLabel>E-mail</FieldLabel>
                     <FieldContent>
-                      <Input value={profile?.email || user?.email || ""} disabled />
+                      <Input
+                        placeholder="seu.email@mindware.ao"
+                        value={profile?.email || user?.email || ""}
+                        disabled
+                      />
                     </FieldContent>
                   </Field>
                   <Field>
                     <FieldLabel htmlFor="settings-bank">Banco</FieldLabel>
                     <FieldContent>
-                      <select
-                        id="settings-bank"
-                        value={formData.banco}
-                        onChange={(e) => {
-                          const bank = e.target.value;
+                      <Select
+                        value={formData.banco || "NONE"}
+                        onValueChange={(val) => {
+                          const bank = val === "NONE" ? "" : val;
                           const preset = BANK_OPTIONS.find((b) => b.value === bank);
                           setFormData((prev) => ({
                             ...prev,
@@ -357,15 +367,19 @@ export function SettingsContent() {
                             conta_bancaria: !prev.conta_bancaria && preset ? preset.prefix : prev.conta_bancaria,
                           }));
                         }}
-                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        <option value="">Seleccionar banco</option>
-                        {BANK_OPTIONS.map((b) => (
-                          <option key={b.value} value={b.value}>
-                            {b.label}
-                          </option>
-                        ))}
-                      </select>
+                        <SelectTrigger id="settings-bank" className="w-full">
+                          <SelectValue placeholder="Seleccionar banco" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="NONE">Seleccionar banco</SelectItem>
+                          {BANK_OPTIONS.map((b) => (
+                            <SelectItem key={b.value} value={b.value}>
+                              {b.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </FieldContent>
                   </Field>
                   <Field>
@@ -384,6 +398,7 @@ export function SettingsContent() {
                     <FieldContent>
                       <div className="flex gap-2">
                         <Input
+                          placeholder="Código de afiliado"
                           value={profile?.codigo_afiliado || ""}
                           disabled
                           className="font-mono font-bold text-primary flex-1"

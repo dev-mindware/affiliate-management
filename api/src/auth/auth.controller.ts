@@ -1,12 +1,14 @@
-import { Body, Controller, Get, Post, Req, Res } from "@nestjs/common";
+import { Body, Controller, Get, Post, Req, Res, UseGuards } from "@nestjs/common";
 import { ApiBearerAuth, ApiTags, ApiOperation, ApiResponse } from "@nestjs/swagger";
 import type { Response } from "express";
+import { RateLimitGuard } from "../common/guards/rate-limit.guard";
 import { AuthService } from "./auth.service";
 import { CurrentUser } from "./decorators/current-user.decorator";
 import { Public } from "./decorators/public.decorator";
 import { ForgotPasswordDto, FormLoginDto, LoginDto, RegisterDto, ResetPasswordDto, ChangePasswordDto } from "./dto/auth.dto";
 
 @ApiTags("auth")
+@UseGuards(RateLimitGuard)
 @Controller("auth")
 export class AuthController {
   constructor(private auth: AuthService) {}

@@ -37,7 +37,7 @@ export class MindgestEmailLayout {
       ctaText && ctaUrl
         ? `
       <div style="text-align: center; margin: 30px 0 20px 0;">
-        <a href="${ctaUrl}" target="_blank" style="background-color: #9956f6; color: #ffffff !important; padding: 13px 32px; text-decoration: none; border-radius: 8px; font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-weight: 600; font-size: 14px; display: inline-block; box-shadow: 0 4px 12px rgba(153, 86, 246, 0.3); letter-spacing: 0.02em;">
+        <a href="${ctaUrl}" target="_blank" style="background-color: #D85A38; color: #ffffff !important; padding: 13px 32px; text-decoration: none; border-radius: 8px; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-weight: 600; font-size: 14px; display: inline-block; box-shadow: 0 4px 12px rgba(216, 90, 56, 0.25); letter-spacing: 0.02em;">
           ${ctaText}
         </a>
       </div>
@@ -53,13 +53,13 @@ export class MindgestEmailLayout {
   <title>${title}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
-      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       margin: 0;
       padding: 0;
-      background-color: #f8f7fb;
+      background-color: #FBF9F5;
       color: #374151;
       -webkit-font-smoothing: antialiased;
       -webkit-text-size-adjust: 100%;
@@ -70,17 +70,17 @@ export class MindgestEmailLayout {
       background: #ffffff;
       border-radius: 14px;
       overflow: hidden;
-      border: 1px solid #eae6f5;
-      box-shadow: 0 4px 20px -2px rgba(153, 86, 246, 0.08);
+      border: 1px solid #E7E5E4;
+      box-shadow: 0 4px 20px -2px rgba(28, 25, 23, 0.06);
     }
     .header-bar {
       height: 4px;
-      background: linear-gradient(90deg, #9956f6 0%, #7c3aed 100%);
+      background: linear-gradient(90deg, #D85A38 0%, #B84324 100%);
     }
     .header {
       padding: 28px 24px 20px 24px;
       text-align: center;
-      border-bottom: 1px solid #f0ecf9;
+      border-bottom: 1px solid #EFECE4;
       background: #ffffff;
     }
     .brand-box {
@@ -88,7 +88,7 @@ export class MindgestEmailLayout {
       text-align: center;
     }
     .brand-logo {
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Inter', sans-serif;
       font-size: 26px;
       font-weight: 800;
       color: #18181b;
@@ -97,11 +97,11 @@ export class MindgestEmailLayout {
       line-height: 1;
     }
     .brand-logo span {
-      color: #9956f6;
+      color: #D85A38;
     }
     .brand-badge {
       display: inline-block;
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Inter', sans-serif;
       font-size: 11px;
       font-weight: 600;
       text-transform: uppercase;
@@ -109,8 +109,8 @@ export class MindgestEmailLayout {
       border-radius: 4px;
       margin-top: 8px;
       letter-spacing: 0.08em;
-      background-color: #f3eeff;
-      color: #7c3aed;
+      background-color: #F9ECE7;
+      color: #B84324;
     }
     .content-body {
       padding: 32px 28px;
@@ -119,7 +119,7 @@ export class MindgestEmailLayout {
       color: #3f3f46;
     }
     .content-title {
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Inter', sans-serif;
       font-size: 18px;
       font-weight: 700;
       color: #18181b;
@@ -129,8 +129,8 @@ export class MindgestEmailLayout {
       letter-spacing: -0.2px;
     }
     .info-box {
-      background-color: #fbfaff;
-      border: 1px solid #ede8fc;
+      background-color: #FAF8F3;
+      border: 1px solid #E7E5E4;
       border-radius: 10px;
       padding: 20px;
       margin: 20px 0;
@@ -138,7 +138,7 @@ export class MindgestEmailLayout {
     .info-title {
       font-size: 12px;
       font-weight: 700;
-      color: #7c3aed;
+      color: #B84324;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       margin: 0 0 10px 0;
@@ -153,8 +153,8 @@ export class MindgestEmailLayout {
       font-size: 13px;
     }
     .youtube-box {
-      background: linear-gradient(135deg, #faf8ff 0%, #f4edff 100%);
-      border: 1px solid #ede8fc;
+      background: linear-gradient(135deg, #FBF9F5 0%, #F9ECE7 100%);
+      border: 1px solid #E7E5E4;
       border-radius: 10px;
       padding: 22px;
       margin: 24px 0;
@@ -214,14 +214,14 @@ export class MindgestEmailLayout {
     .footer {
       padding: 26px 20px;
       text-align: center;
-      border-top: 1px solid #ede8fc;
-      background-color: #fbfaff;
-      font-family: 'Outfit', sans-serif;
+      border-top: 1px solid #E7E5E4;
+      background-color: #FAF8F3;
+      font-family: 'Inter', sans-serif;
       font-size: 12px;
       color: #71717a;
     }
     .footer-logo-title {
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Inter', sans-serif;
       font-size: 16px;
       font-weight: 800;
       letter-spacing: -0.3px;
@@ -236,7 +236,7 @@ export class MindgestEmailLayout {
       margin: 0 6px;
       font-weight: 500;
       font-size: 12px;
-      color: #7c3aed;
+      color: #B84324;
     }
     .footer-links a:hover {
       text-decoration: underline;
@@ -341,14 +341,14 @@ export class MindgestEmailLayout {
         <div class="info-title">Após assistir ao vídeo, solicitamos que siga estes passos:</div>
         <ol class="info-list" style="padding-left: 20px;">
           <li><strong>Subscreva</strong> o nosso canal do YouTube;</li>
-          <li><strong>Envie</strong> para <a href="mailto:geral@mindware.ao" style="color: #7c3aed; font-weight: 600; text-decoration: none;">geral@mindware.ao</a> uma breve apresentação sobre a sua experiência ou capacidade de divulgação e vendas;</li>
+          <li><strong>Envie</strong> para <a href="mailto:geral@mindware.ao" style="color: #B84324; font-weight: 600; text-decoration: none;">geral@mindware.ao</a> uma breve apresentação sobre a sua experiência ou capacidade de divulgação e vendas;</li>
           <li><strong>Após a aprovação</strong>, entre em contacto com a nossa equipa para receber os materiais necessários para a divulgação do Mindgest.</li>
         </ol>
       </div>
 
       <div class="highlight-card">
         <span style="font-size: 12px; color: #6b7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em;">Portal de Parceiros:</span><br>
-        <a href="${portalUrl}" target="_blank" style="font-size: 15px; font-weight: 700; color: #7c3aed; text-decoration: none;">
+        <a href="${portalUrl}" target="_blank" style="font-size: 15px; font-weight: 700; color: #B84324; text-decoration: none;">
           ${portalUrl}
         </a>
       </div>
@@ -397,7 +397,7 @@ export class MindgestEmailLayout {
 
       <div class="highlight-card">
         <div style="font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px;">O Seu Código de Parceiro Oficial</div>
-        <div style="font-size: 22px; font-weight: 800; color: #7c3aed; letter-spacing: 1px;">${affiliate.codigoAfiliado}</div>
+        <div style="font-size: 22px; font-weight: 800; color: #B84324; letter-spacing: 1px;">${affiliate.codigoAfiliado}</div>
         <div style="font-size: 12px; color: #71717a; margin-top: 6px;">Utilize este código para identificar as suas indicações.</div>
       </div>
 
@@ -412,7 +412,7 @@ export class MindgestEmailLayout {
       </div>
 
       <p style="margin: 18px 0 0 0; color: #52525b; font-size: 13px;">
-        Precisa de materiais promocionais (flyers, posts para redes sociais ou apresentações)? Fale connosco pelo WhatsApp: <a href="https://wa.me/244943100922" style="color: #7c3aed; font-weight: 600;">943 100 922</a>.
+        Precisa de materiais promocionais (flyers, posts para redes sociais ou apresentações)? Fale connosco pelo WhatsApp: <a href="https://wa.me/244943100922" style="color: #B84324; font-weight: 600;">943 100 922</a>.
       </p>
     `;
 
@@ -447,7 +447,7 @@ export class MindgestEmailLayout {
       </p>
 
       <div style="text-align: center; margin: 28px 0;">
-        <a href="${data.resetUrl}" target="_blank" style="background-color: #9956f6; color: #ffffff !important; padding: 13px 32px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-block; box-shadow: 0 4px 12px rgba(153, 86, 246, 0.3);">
+        <a href="${data.resetUrl}" target="_blank" style="background-color: #D85A38; color: #ffffff !important; padding: 13px 32px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-block; box-shadow: 0 4px 12px rgba(216, 90, 56, 0.25);">
           Redefinir Palavra-passe
         </a>
       </div>
@@ -458,7 +458,7 @@ export class MindgestEmailLayout {
 
       <p style="font-size: 12px; color: #71717a; margin-top: 16px; word-break: break-all;">
         Se o botão não funcionar, copie e cole o seguinte link no seu navegador:<br>
-        <a href="${data.resetUrl}" style="color: #7c3aed;">${data.resetUrl}</a>
+        <a href="${data.resetUrl}" style="color: #B84324;">${data.resetUrl}</a>
       </p>
     `;
 
@@ -562,25 +562,25 @@ export class MindgestEmailLayout {
       <div class="info-box">
         <div class="info-title">Escalada de Níveis e Comissões Recorrentes:</div>
         <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px;">
-          <tr style="border-bottom: 1px solid #ede8fc;">
+          <tr style="border-bottom: 1px solid #E7E5E4;">
             <td style="padding: 6px 0; color: #374151;"><strong>Base</strong> (&lt; 15 clientes)</td>
-            <td style="text-align: right; font-weight: 700; color: #7c3aed;">15% Recorrente</td>
+            <td style="text-align: right; font-weight: 700; color: #B84324;">15% Recorrente</td>
           </tr>
-          <tr style="border-bottom: 1px solid #ede8fc;">
+          <tr style="border-bottom: 1px solid #E7E5E4;">
             <td style="padding: 6px 0; color: #374151;"><strong>Prata (Silver)</strong> (15-39 clientes)</td>
-            <td style="text-align: right; font-weight: 700; color: #7c3aed;">20% Recorrente (+5% bónus)</td>
+            <td style="text-align: right; font-weight: 700; color: #B84324;">20% Recorrente (+5% bónus)</td>
           </tr>
-          <tr style="border-bottom: 1px solid #ede8fc;">
+          <tr style="border-bottom: 1px solid #E7E5E4;">
             <td style="padding: 6px 0; color: #374151;"><strong>Ouro (Gold)</strong> (40-99 clientes)</td>
-            <td style="text-align: right; font-weight: 700; color: #7c3aed;">27% Recorrente (+12% bónus)</td>
+            <td style="text-align: right; font-weight: 700; color: #B84324;">27% Recorrente (+12% bónus)</td>
           </tr>
-          <tr style="border-bottom: 1px solid #ede8fc;">
+          <tr style="border-bottom: 1px solid #E7E5E4;">
             <td style="padding: 6px 0; color: #374151;"><strong>Platina (Platinum)</strong> (100-249 clientes)</td>
-            <td style="text-align: right; font-weight: 700; color: #7c3aed;">33% Recorrente (+18% bónus)</td>
+            <td style="text-align: right; font-weight: 700; color: #B84324;">33% Recorrente (+18% bónus)</td>
           </tr>
           <tr>
             <td style="padding: 6px 0; color: #374151;"><strong>Elite</strong> (&ge; 250 clientes)</td>
-            <td style="text-align: right; font-weight: 700; color: #7c3aed;">38% Recorrente (+23% bónus)</td>
+            <td style="text-align: right; font-weight: 700; color: #B84324;">38% Recorrente (+23% bónus)</td>
           </tr>
         </table>
       </div>
@@ -595,7 +595,7 @@ export class MindgestEmailLayout {
       </div>
 
       <p style="margin: 18px 0 0 0; color: #52525b; font-size: 13px;">
-        Quer receber materiais de marketing personalizados ou tirar dúvidas sobre vendas? Entre em contacto connosco pelo WhatsApp: <a href="https://wa.me/244943100922" style="color: #7c3aed; font-weight: 600;">943 100 922</a>.
+        Quer receber materiais de marketing personalizados ou tirar dúvidas sobre vendas? Entre em contacto connosco pelo WhatsApp: <a href="https://wa.me/244943100922" style="color: #B84324; font-weight: 600;">943 100 922</a>.
       </p>
     `;
 
@@ -625,23 +625,23 @@ export class MindgestEmailLayout {
       </div>
 
       <table style="width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 13px;">
-        <tr style="border-bottom: 1px solid #ede8fc;">
+        <tr style="border-bottom: 1px solid #E7E5E4;">
           <td style="padding: 8px 0; color: #6b7280; font-weight: 600;">Afiliado:</td>
           <td style="padding: 8px 0; color: #18181b; font-weight: 700;">${data.affiliate?.nomeCompleto || "-"}</td>
         </tr>
-        <tr style="border-bottom: 1px solid #ede8fc;">
+        <tr style="border-bottom: 1px solid #E7E5E4;">
           <td style="padding: 8px 0; color: #6b7280; font-weight: 600;">Email:</td>
           <td style="padding: 8px 0; color: #18181b;">${data.affiliate?.email || "-"}</td>
         </tr>
-        <tr style="border-bottom: 1px solid #ede8fc;">
+        <tr style="border-bottom: 1px solid #E7E5E4;">
           <td style="padding: 8px 0; color: #6b7280; font-weight: 600;">Valor do Saque:</td>
           <td style="padding: 8px 0; color: #16a34a; font-weight: 800; font-size: 16px;">${valorFormatado}</td>
         </tr>
-        <tr style="border-bottom: 1px solid #ede8fc;">
+        <tr style="border-bottom: 1px solid #E7E5E4;">
           <td style="padding: 8px 0; color: #6b7280; font-weight: 600;">Banco de Destino:</td>
           <td style="padding: 8px 0; color: #18181b;">${data.withdrawal?.banco || "-"}</td>
         </tr>
-        <tr style="border-bottom: 1px solid #ede8fc;">
+        <tr style="border-bottom: 1px solid #E7E5E4;">
           <td style="padding: 8px 0; color: #6b7280; font-weight: 600;">Conta / IBAN:</td>
           <td style="padding: 8px 0; color: #18181b; font-family: monospace;">${data.withdrawal?.contaBancaria || "-"}</td>
         </tr>
@@ -742,7 +742,7 @@ export class MindgestEmailLayout {
       </p>
 
       <p style="margin: 18px 0 0 0; color: #52525b; font-size: 13px;">
-        Pode rever os seus dados bancários no seu perfil e submeter um novo pedido a qualquer instante. Para apoio direto, contacte o WhatsApp: <a href="https://wa.me/244943100922" style="color: #7c3aed; font-weight: 600;">943 100 922</a>.
+        Pode rever os seus dados bancários no seu perfil e submeter um novo pedido a qualquer instante. Para apoio direto, contacte o WhatsApp: <a href="https://wa.me/244943100922" style="color: #B84324; font-weight: 600;">943 100 922</a>.
       </p>
     `;
 
@@ -799,7 +799,7 @@ export class MindgestEmailLayout {
       </div>
 
       <p style="margin: 18px 0 0 0; color: #52525b; font-size: 13px;">
-        A equipa Mindware orgulha-se da sua parceria. Continue a divulgar e conte sempre com o nosso suporte através do WhatsApp: <a href="https://wa.me/244943100922" style="color: #7c3aed; font-weight: 600;">943 100 922</a>.
+        A equipa Mindware orgulha-se da sua parceria. Continue a divulgar e conte sempre com o nosso suporte através do WhatsApp: <a href="https://wa.me/244943100922" style="color: #B84324; font-weight: 600;">943 100 922</a>.
       </p>
     `;
 
@@ -1047,17 +1047,17 @@ export class MindgestEmailLayout {
       </p>
 
       <table style="width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 13px;">
-        <tr style="background-color: #fbfaff; border: 1px solid #ede8fc;">
+        <tr style="background-color: #FAF8F3; border: 1px solid #E7E5E4;">
           <td style="padding: 12px; color: #6b7280; font-weight: 600;">Clientes Ativos Faturando:</td>
           <td style="padding: 12px; text-align: right; color: #18181b; font-weight: 800; font-size: 15px;">${data.clientesAtivos}</td>
         </tr>
-        <tr style="border: 1px solid #ede8fc;">
+        <tr style="border: 1px solid #E7E5E4;">
           <td style="padding: 12px; color: #6b7280; font-weight: 600;">Comissões Ganhas no Mês:</td>
           <td style="padding: 12px; text-align: right; color: #16a34a; font-weight: 800; font-size: 16px;">${ganhoFormatado}</td>
         </tr>
-        <tr style="background-color: #fbfaff; border: 1px solid #ede8fc;">
+        <tr style="background-color: #FAF8F3; border: 1px solid #E7E5E4;">
           <td style="padding: 12px; color: #6b7280; font-weight: 600;">Saldo Atual Disponível:</td>
-          <td style="padding: 12px; text-align: right; color: #7c3aed; font-weight: 800; font-size: 16px;">${saldoFormatado}</td>
+          <td style="padding: 12px; text-align: right; color: #B84324; font-weight: 800; font-size: 16px;">${saldoFormatado}</td>
         </tr>
       </table>
 

@@ -16,8 +16,8 @@ export function HeroImageSide() {
         priority
       />
 
-      {/* Dark overlay — adapts to light/dark */}
-      <div className="absolute inset-0 bg-gradient-to-br from-black/75 via-black/55 to-purple-950/60 dark:from-black/85 dark:via-black/65 dark:to-purple-950/70" />
+      {/* Dark overlay — warm charcoal Mindware */}
+      <div className="absolute inset-0 bg-gradient-to-br from-stone-950/80 via-stone-900/60 to-[#692614]/55 dark:from-black/85 dark:via-stone-950/70 dark:to-[#692614]/65" />
 
       {/* Subtle vignette at edges */}
       <div className="absolute inset-0 shadow-[inset_0_0_80px_rgba(0,0,0,0.5)] dark:shadow-[inset_0_0_100px_rgba(0,0,0,0.7)]" />
@@ -29,7 +29,7 @@ export function HeroImageSide() {
           <Image
             src={Logo}
             alt="Mindware Logo"
-            className="size-10 drop-shadow-[0_2px_8px_rgba(139,92,246,0.7)]"
+            className="size-10 drop-shadow-[0_2px_8px_rgba(216,90,56,0.5)]"
           />
           <span className="text-white font-semibold text-lg tracking-wide drop-shadow-md">
             Mindware

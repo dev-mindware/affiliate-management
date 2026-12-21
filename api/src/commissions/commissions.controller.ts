@@ -3,7 +3,6 @@ import { ApiBearerAuth, ApiTags, ApiOperation, ApiResponse, ApiParam } from "@ne
 import { UserRole } from "@prisma/client";
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
 import { Roles } from "../auth/decorators/roles.decorator";
-import { PrismaService } from "../prisma/prisma.service";
 import { CommissionBodyDto, RejectCommissionDto } from "./dto/commission-body.dto";
 import { CommissionFilterDto } from "./dto/commission-filter.dto";
 import { CommissionsService } from "./commissions.service";
@@ -12,7 +11,7 @@ import { CommissionsService } from "./commissions.service";
 @ApiBearerAuth()
 @Controller()
 export class CommissionsController {
-  constructor(private commissions: CommissionsService, private prisma: PrismaService) {}
+  constructor(private commissions: CommissionsService) {}
 
   @Roles(UserRole.ADMIN)
   @Get("admin/commissions")

@@ -19,10 +19,10 @@ export function FilterBar({
     placeholder = "Todos" 
 }: FilterBarProps) {
     return (
-        <div className="flex items-center gap-3 bg-muted/30 p-4 rounded-lg border">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 bg-card p-4 rounded-2xl border shadow-soft-sm">
             {label && <Label className="text-sm font-medium whitespace-nowrap">{label}:</Label>}
             <Select value={value || "all"} onValueChange={(val) => onValueChange(val === "all" ? "" : val)}>
-                <SelectTrigger className="w-[200px] bg-background">
+                <SelectTrigger className="w-full sm:w-[220px] bg-background">
                     <SelectValue placeholder={placeholder} />
                 </SelectTrigger>
                 <SelectContent>

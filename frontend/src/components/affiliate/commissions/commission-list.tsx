@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useQueryState, parseAsString } from "nuqs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCommissions } from "@/hooks/affiliate";
@@ -20,7 +20,11 @@ import { useModalStore } from "@workspace/hooks";
 import { MobileCard } from "@/components/shared/mobile-card";
 
 export function CommissionList() {
-    const [status, setStatus] = useState<CommissionStatus | undefined>();
+    const [statusParam, setStatusParam] = useQueryState(
+        "status",
+        parseAsString.withDefault("").withOptions({ shallow: true }),
+    );
+    const status = (statusParam || undefined) as CommissionStatus | undefined;
     const router = useRouter();
 
     const {
@@ -100,8 +104,8 @@ export function CommissionList() {
         <div className="space-y-4">
             <FilterBar 
                 label="Filtrar por Status"
-                value={status || ""}
-                onValueChange={(val) => setStatus(val as CommissionStatus)}
+                value={statusParam}
+                onValueChange={(val) => setStatusParam(val || null)}
                 options={[
                     { label: "Pendente", value: CommissionStatus.PENDING },
                     { label: "Aprovado", value: CommissionStatus.APPROVED },

@@ -20,8 +20,8 @@ import { SelectGroup } from "@radix-ui/react-select"
 
 export function Appearance() {
   const { setTheme, theme } = useTheme()
-  const [primaryColor, setPrimaryColor] = useState("#9956F6")
-  const [font, setFont] = useState("Outfit")
+  const [primaryColor, setPrimaryColor] = useState("#D85A38")
+  const [font, setFont] = useState("Geist")
 
   const themes = [
     { name: "Light", value: "light", img: "/themes/light.png" },
@@ -58,9 +58,9 @@ export function Appearance() {
   }
 
   const restoreDefaults = () => {
-    const defaultColor = "#9956F6"
-    const defaultFont = "'Outfit', sans-serif"
-    const defaultFontName = "Outfit"
+    const defaultColor = "#D85A38"
+    const defaultFont = "var(--font-geist-sans), 'Geist', sans-serif"
+    const defaultFontName = "Geist"
     const defaultTheme = "system"
 
     document.documentElement.style.setProperty("--primary", defaultColor)
@@ -128,14 +128,14 @@ export function Appearance() {
               </div>
             </div>
             <Select value={font} onValueChange={handleFontChange}>
-              <SelectTrigger className="w-[120px] h-8 text-[11px] bg-muted/50 border-none rounded-lg">
-                <SelectValue placeholder="Outfit" />
+              <SelectTrigger className="w-[120px] h-8 text-[11px] bg-muted/50 border-none rounded-xl">
+                <SelectValue placeholder="Geist" />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  <SelectItem value="Outfit">Outfit</SelectItem>
-                  <SelectItem value="Roboto">Roboto</SelectItem>
+                  <SelectItem value="Geist">Geist</SelectItem>
                   <SelectItem value="Inter">Inter</SelectItem>
+                  <SelectItem value="Roboto">Roboto</SelectItem>
                   <SelectItem value="Poppins">Poppins</SelectItem>
                   <SelectItem value="Plus Jakarta Sans">Plus Jakarta</SelectItem>
                 </SelectGroup>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useQueryState, parseAsString } from "nuqs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLeads } from "@/hooks/affiliate";
@@ -21,7 +21,11 @@ import { MobileCard } from "@/components/shared/mobile-card";
 import { LeadFormModal } from "./lead-form-modal";
 
 export function LeadList() {
-    const [status, setStatus] = useState<LeadStatus | undefined>();
+    const [statusParam, setStatusParam] = useQueryState(
+        "status",
+        parseAsString.withDefault("").withOptions({ shallow: true }),
+    );
+    const status = (statusParam || undefined) as LeadStatus | undefined;
     const router = useRouter();
 
     const {
@@ -92,8 +96,8 @@ export function LeadList() {
         <div className="space-y-4">
             <FilterBar 
                 label="Filtrar por Status"
-                value={status || ""}
-                onValueChange={(val) => setStatus(val as LeadStatus)}
+                value={statusParam}
+                onValueChange={(val) => setStatusParam(val || null)}
                 options={[
                     { label: "Novo", value: LeadStatus.NEW },
                     { label: "Contatado", value: LeadStatus.CONTACTED },

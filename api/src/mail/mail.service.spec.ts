@@ -115,7 +115,7 @@ describe("MindgestEmailLayout & Email Templates", () => {
       models.forEach((m) => {
         expect(m.subject).toBeTruthy();
         expect(m.html).toContain("Mindgest");
-        expect(m.html).toContain("Outfit");
+        expect(m.html).toContain("Inter");
       });
     });
   });

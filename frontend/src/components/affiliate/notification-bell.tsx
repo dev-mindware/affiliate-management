@@ -50,7 +50,7 @@ export function NotificationBell() {
           )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[360px] p-0 z-50">
+      <DropdownMenuContent align="end" className="w-[min(360px,calc(100vw-1rem))] p-0 z-50">
         <div className="flex items-center justify-between px-4 py-2.5">
           <DropdownMenuLabel className="p-0 font-semibold text-sm">Notificações</DropdownMenuLabel>
           {unreadCount > 0 && (

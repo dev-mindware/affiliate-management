@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import "@workspace/ui/globals.css";
-import { Outfit } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { Providers } from "@/providers";
 
-const outfit = Outfit({
+const geistSans = Geist({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
+  variable: "--font-geist-sans",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
 });
 
 export const metadata: Metadata = {
@@ -61,7 +66,7 @@ export const metadata: Metadata = {
     siteName: "Mindware Affiliate",
     images: [
       {
-        url: "/mindgware.png",
+        url: "/mindware.png",
         width: 1200,
         height: 630,
         alt: "Mindware Affiliate: Software de gestão de parceiros e afiliados",
@@ -94,8 +99,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt" suppressHydrationWarning>
-      <body className={`${outfit.className} antialiased`}>
+    <html lang="pt" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
+      <body className="font-sans antialiased">
         <Providers>{children}</Providers>
       </body>
     </html>
