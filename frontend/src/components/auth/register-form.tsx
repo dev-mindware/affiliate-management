@@ -9,6 +9,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { RegisterFormData, registerSchema } from "@/schemas";
 import { ButtonSubmit, Input, SelectField } from "@workspace/ui";
 import { registerAction } from "@/actions/register";
+import { trackEvent } from "@/lib/analytics";
+import { clearStoredUtm, getAttributionUtm, utmEventProps } from "@/lib/utm";
 
 const ANGOLAN_BANKS = [
   { name: "BAI", code: "0040" },
@@ -60,12 +62,16 @@ export function RegisterForm() {
 
   async function handleRegister(data: RegisterFormData) {
     try {
-      const res = await registerAction(data);
+      const utm = getAttributionUtm();
+      const res = await registerAction({ ...data, ...utm });
 
       if (res.error) {
         ErrorMessage(res.error);
         return;
       }
+
+      trackEvent("affiliate_signup", utmEventProps(utm));
+      clearStoredUtm();
 
       SuccessMessage("Cadastro realizado! A sua conta está pendente de aprovação.");
       router.push("/auth/login");
