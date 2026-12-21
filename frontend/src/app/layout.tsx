@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "@workspace/ui/globals.css";
 import { Outfit } from "next/font/google";
 import { Providers } from "@/providers";
+import { Analytics } from "@vercel/analytics/next";
+import { UtmCapture } from "@/components/analytics/utm-capture";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -97,6 +99,8 @@ export default function RootLayout({
     <html lang="pt" suppressHydrationWarning>
       <body className={`${outfit.className} antialiased`}>
         <Providers>{children}</Providers>
+        <UtmCapture />
+        <Analytics />
       </body>
     </html>
   );

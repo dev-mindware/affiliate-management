@@ -1,4 +1,5 @@
 import { HeroImageSide, RegisterForm } from "@/components/auth";
+import { UtmCapture } from "@/components/analytics/utm-capture";
 
 export const metadata = {
   title: "Cadastro | Mindware Affiliate",
@@ -8,6 +9,7 @@ export const metadata = {
 export default function RegisterPage() {
   return (
     <div className="min-h-screen w-full grid lg:grid-cols-2 bg-background">
+      <UtmCapture viewEvent="register_view" />
       <div className="hidden lg:block">
         <HeroImageSide />
       </div>

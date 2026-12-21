@@ -1,6 +1,6 @@
 import { BadRequestException } from "@nestjs/common";
 import { AffiliateStatus, UserRole } from "@prisma/client";
-import { AuthService } from "./auth.service";
+import { AuthService, utmAttribution } from "./auth.service";
 
 describe("AuthService - Duplicate Registration Prevention", () => {
   let authService: AuthService;
@@ -133,6 +133,36 @@ describe("AuthService - Duplicate Registration Prevention", () => {
     expect(mailMock.sendRegistrationWelcome).toHaveBeenCalledWith({
       nomeCompleto: "Novo Parceiro",
       email: "novo@mindware.ao",
+    });
+  });
+});
+
+describe("utmAttribution", () => {
+  it("normaliza as UTMs e ignora valores vazios ou inválidos", () => {
+    expect(
+      utmAttribution({
+        utm_source: " FB ",
+        utm_medium: "paid",
+        utm_campaign: "afiliados_jan27",
+        utm_content: "",
+        utm_term: 42,
+      }),
+    ).toEqual({
+      utmSource: "fb",
+      utmMedium: "paid",
+      utmCampaign: "afiliados_jan27",
+      utmContent: null,
+      utmTerm: null,
+    });
+  });
+
+  it("devolve tudo a null quando não há UTMs", () => {
+    expect(utmAttribution({})).toEqual({
+      utmSource: null,
+      utmMedium: null,
+      utmCampaign: null,
+      utmContent: null,
+      utmTerm: null,
     });
   });
 });

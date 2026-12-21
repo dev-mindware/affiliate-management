@@ -151,6 +151,12 @@ model Affiliate {
   approvedAt          DateTime?            @map("approved_at")
   approvedBy          String?              @map("approved_by") @db.Uuid
   createdAt           DateTime             @default(now()) @map("created_at")
+  // Atribuição de marketing (primeiro clique), capturada no registo a partir das UTMs do link
+  utmSource           String?              @map("utm_source")
+  utmMedium           String?              @map("utm_medium")
+  utmCampaign         String?              @map("utm_campaign")
+  utmContent          String?              @map("utm_content")
+  utmTerm             String?              @map("utm_term")
   wallet              Wallet?
   leads               LeadNotification[]
   commissions         Commission[]
@@ -158,6 +164,7 @@ model Affiliate {
   subscriptions       PartnerSubscription[]
   certification       PartnerCertification?
 
+  @@index([utmCampaign, createdAt])
   @@map("affiliates")
 }
 

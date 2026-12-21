@@ -146,6 +146,7 @@ export class AuthService implements OnModuleInit {
               banco: body.banco,
               codigoAfiliado: affiliateCode(),
               status: AffiliateStatus.PENDING_APPROVAL,
+              ...utmAttribution(body),
             },
           },
         },
@@ -283,3 +284,19 @@ export class AuthService implements OnModuleInit {
 }
 
 class ForbiddenExceptionLike extends UnauthorizedException {}
+
+/** Normaliza as UTMs recebidas no registo: texto curto, minúsculas, sem espaços nas pontas. */
+export function utmAttribution(body: any) {
+  const clean = (value: unknown) => {
+    if (typeof value !== "string") return null;
+    const v = value.trim().toLowerCase().slice(0, 150);
+    return v.length ? v : null;
+  };
+  return {
+    utmSource: clean(body?.utm_source),
+    utmMedium: clean(body?.utm_medium),
+    utmCampaign: clean(body?.utm_campaign),
+    utmContent: clean(body?.utm_content),
+    utmTerm: clean(body?.utm_term),
+  };
+}
