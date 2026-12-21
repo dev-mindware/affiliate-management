@@ -26,8 +26,8 @@ export function AppSidebar(props: Partial<React.ComponentProps<typeof GlobalSide
 
   const teams = [
     {
-      name: "Mindware Affiliate",
-      plan: "Affiliate System",
+      name: "Mindware Partners",
+      plan: "Portal de Parceiros",
     },
   ];
 
@@ -53,7 +53,7 @@ export function AppSidebar(props: Partial<React.ComponentProps<typeof GlobalSide
           onClick={() => openModal("view-ranking")}
           title="Ver Ranking"
         >
-          <Icon name="Trophy" className="size-4 text-yellow-500" />
+          <Icon name="Trophy" className="size-4 text-primary" />
         </Button>
       }
       {...props}

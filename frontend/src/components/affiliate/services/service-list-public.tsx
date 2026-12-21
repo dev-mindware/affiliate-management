@@ -11,6 +11,7 @@ import {
 } from "@workspace/ui";
 import { PartnerProgramPlan } from "@workspace/types/affiliate";
 import { formatCurrency } from "@workspace/utils";
+import { MobileCard } from "@/components/shared/mobile-card";
 
 export function ServiceListPublic() {
   const {
@@ -86,13 +87,45 @@ export function ServiceListPublic() {
       ) : isPlansError ? (
         <RequestError refetch={refetchPlans} message="Erro ao carregar planos Mindgest." />
       ) : (
-        <GenericTable<PartnerProgramPlan>
-          data={plans || []}
-          columns={planColumns}
-          emptyTitle="Nenhum plano disponível"
-          emptyDescription="No momento não existem planos Mindgest ativos para promoção."
-          emptyIcon="FileText"
-        />
+        <>
+          <div className="block sm:hidden space-y-3">
+            {!plans || plans.length === 0 ? (
+              <div className="text-center py-8 px-4 border rounded-2xl bg-card text-muted-foreground text-xs">
+                No momento não existem planos Mindgest ativos para promoção.
+              </div>
+            ) : (
+              plans.map((item) => (
+                <MobileCard
+                  key={item.id}
+                  title={item.name}
+                  subtitle={item.description || "Plano Mindgest"}
+                  icon="Layers"
+                  badge={
+                    <ItemStatusBadge status={!item.certified_only || isCertified ? "active" : "inactive"} />
+                  }
+                  fields={[
+                    { label: "Valor Base", value: formatCurrency(item.price) },
+                    {
+                      label: "1.º Pagamento",
+                      value: `${item.first_monthly_percent}% (${formatCurrency((item.price * item.first_monthly_percent) / 100)})`,
+                    },
+                    { label: "Recorrente", value: `${item.recurring_monthly_percent}% + bónus` },
+                  ]}
+                />
+              ))
+            )}
+          </div>
+
+          <div className="hidden sm:block">
+            <GenericTable<PartnerProgramPlan>
+              data={plans || []}
+              columns={planColumns}
+              emptyTitle="Nenhum plano disponível"
+              emptyDescription="No momento não existem planos Mindgest ativos para promoção."
+              emptyIcon="FileText"
+            />
+          </div>
+        </>
       )}
     </div>
   );

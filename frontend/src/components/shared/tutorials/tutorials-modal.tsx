@@ -60,7 +60,7 @@ export function TutorialsModal() {
       </Button>
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto p-6">
+        <DialogContent className="sm:max-w-4xl p-6">
           <DialogHeader className="space-y-1 text-left">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pr-6">
               <div className="flex items-center gap-2.5">

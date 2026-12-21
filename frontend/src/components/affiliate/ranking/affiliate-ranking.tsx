@@ -11,6 +11,8 @@ import {
     AvatarFallback,
     Icon,
 } from "@workspace/ui";
+import { MobileCard } from "@/components/shared/mobile-card";
+import { OverviewSectionCard } from "../dashboard/widgets";
 import { formatCurrency } from "@workspace/utils";
 
 interface RankingEntry {
@@ -192,16 +194,43 @@ export function AffiliateRanking() {
             </div>
 
             {/* Table Container */}
-            <div className="rounded-2xl border bg-card p-4 sm:p-6 shadow-xs space-y-4">
-                <h4 className="text-base font-bold text-foreground">Classificação Geral de Afiliados</h4>
-                <GenericTable<RankingEntry>
-                    data={ranking || []}
-                    columns={columns}
-                    emptyTitle="Nenhum dado disponível"
-                    emptyDescription="O ranking ainda não foi processado para este período."
-                    emptyIcon="Trophy"
-                />
-            </div>
+            <OverviewSectionCard title="Classificação Geral de Afiliados" icon="Trophy">
+                <div className="block sm:hidden space-y-3">
+                    {ranking.length === 0 ? (
+                        <div className="text-center py-8 px-4 border rounded-2xl bg-card text-muted-foreground text-xs">
+                            O ranking ainda não foi processado para este período.
+                        </div>
+                    ) : (
+                        ranking.map((item) => (
+                            <MobileCard
+                                key={item.id}
+                                title={`${item.rank}º · ${item.name || "Parceiro"}`}
+                                subtitle={formatCurrency(item.total_earned)}
+                                icon="Trophy"
+                                badge={
+                                    <Badge variant={item.rank <= 3 ? "default" : "secondary"} className="text-[10px]">
+                                        {item.partner_level.toUpperCase()}
+                                    </Badge>
+                                }
+                                fields={[
+                                    { label: "Clientes Activos", value: item.active_clients },
+                                    { label: "Conversões", value: item.conversions },
+                                ]}
+                            />
+                        ))
+                    )}
+                </div>
+
+                <div className="hidden sm:block">
+                    <GenericTable<RankingEntry>
+                        data={ranking || []}
+                        columns={columns}
+                        emptyTitle="Nenhum dado disponível"
+                        emptyDescription="O ranking ainda não foi processado para este período."
+                        emptyIcon="Trophy"
+                    />
+                </div>
+            </OverviewSectionCard>
 
             {/* Certification & Growth Tips */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

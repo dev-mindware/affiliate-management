@@ -18,7 +18,7 @@ export function RankingModal() {
 
   return (
     <Dialog open={isOpen} onOpenChange={() => closeModal("view-ranking")}>
-      <DialogContent className="w-full max-w-[95vw] sm:max-w-4xl max-h-[90vh] sm:max-h-[85vh] flex flex-col p-0 md:p-0 gap-0 overflow-hidden rounded-2xl border border-border/80 bg-background shadow-2xl">
+      <DialogContent className="w-full max-w-[95vw] sm:max-w-4xl flex flex-col p-0 md:p-0 gap-0 overflow-hidden rounded-2xl border border-border/80 bg-background shadow-soft-lg">
         {/* Header Fixo */}
         <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-border/60 bg-card/80 backdrop-blur-sm shrink-0">
           <div className="flex items-center gap-3 min-w-0">
