@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
 import "@workspace/ui/globals.css";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Outfit } from "next/font/google";
 import { Providers } from "@/providers";
 
-const geistSans = Geist({
+const outfit = Outfit({
   subsets: ["latin"],
-  variable: "--font-geist-sans",
-});
-
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
+  weight: ["400", "500", "600", "700", "800", "900"],
 });
 
 export const metadata: Metadata = {
@@ -99,8 +94,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
-      <body className="font-sans antialiased">
+    <html lang="pt" suppressHydrationWarning>
+      <body className={`${outfit.className} antialiased`}>
         <Providers>{children}</Providers>
       </body>
     </html>

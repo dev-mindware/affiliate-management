@@ -15,7 +15,7 @@ export function ClientDetailContent({ id }: { id: string }) {
   const plan = client?.current_plan;
   let planColor = "bg-primary/10 text-primary border-primary/20";
   if (plan === "PRO") {
-    planColor = "bg-[#D85A38]/10 text-[#C74D2C] border-[#D85A38]/25 dark:text-[#E29373]";
+    planColor = "bg-purple-500/10 text-purple-600 border-purple-200 dark:text-purple-400";
   } else if (plan === "SMART") {
     planColor = "bg-blue-500/10 text-blue-600 border-blue-200 dark:text-blue-400";
   }

@@ -96,9 +96,9 @@ async function bootstrap() {
     `${prefixPath}/reference`,
     apiReference({
       url: `${prefixPath}/openapi.json`,
-      theme: "solarized",
-      darkMode: false,
-      pageTitle: "Mindware Partners API Reference",
+      theme: "purple",
+      darkMode: true,
+      pageTitle: "Mindgest Partners API Reference",
     }),
   );
   server.get(`${prefixPath}/docs`, (_req: any, res: any) => res.redirect(302, `${prefixPath}/reference`));
