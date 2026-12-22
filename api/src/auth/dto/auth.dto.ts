@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { IsEmail, IsOptional, IsString, MaxLength, MinLength } from "class-validator";
+import { IsEmail, IsOptional, IsString, MinLength } from "class-validator";
 
 export class RegisterDto {
   @ApiProperty({ example: "parceiro@mindware.ao" })
@@ -29,36 +29,6 @@ export class RegisterDto {
   @IsOptional()
   @IsString()
   banco?: string;
-
-  @ApiPropertyOptional({ example: "facebook" })
-  @IsOptional()
-  @IsString()
-  @MaxLength(150)
-  utm_source?: string;
-
-  @ApiPropertyOptional({ example: "paid" })
-  @IsOptional()
-  @IsString()
-  @MaxLength(150)
-  utm_medium?: string;
-
-  @ApiPropertyOptional({ example: "afiliados_jan27" })
-  @IsOptional()
-  @IsString()
-  @MaxLength(150)
-  utm_campaign?: string;
-
-  @ApiPropertyOptional({ example: "video" })
-  @IsOptional()
-  @IsString()
-  @MaxLength(150)
-  utm_content?: string;
-
-  @ApiPropertyOptional({ example: "profissionais" })
-  @IsOptional()
-  @IsString()
-  @MaxLength(150)
-  utm_term?: string;
 }
 
 export class LoginDto {
