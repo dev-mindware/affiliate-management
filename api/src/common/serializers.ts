@@ -24,11 +24,6 @@ export function affiliateDto(a: any) {
     approved_at: a.approvedAt,
     approved_by: a.approvedBy,
     created_at: a.createdAt,
-    utm_source: a.utmSource ?? null,
-    utm_medium: a.utmMedium ?? null,
-    utm_campaign: a.utmCampaign ?? null,
-    utm_content: a.utmContent ?? null,
-    utm_term: a.utmTerm ?? null,
   };
 }
 

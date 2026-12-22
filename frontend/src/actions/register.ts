@@ -10,11 +10,6 @@ export async function registerAction(data: any) {
       telefone: data.telefone || undefined,
       conta_bancaria: data.conta_bancaria || undefined,
       banco: data.banco || undefined,
-      utm_source: data.utm_source || undefined,
-      utm_medium: data.utm_medium || undefined,
-      utm_campaign: data.utm_campaign || undefined,
-      utm_content: data.utm_content || undefined,
-      utm_term: data.utm_term || undefined,
     });
 
     return { success: true };
