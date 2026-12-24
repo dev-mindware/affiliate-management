@@ -116,11 +116,25 @@ export class CommissionsService {
     return commissionDto(commission);
   }
 
+  /** Só um pedido consegue tirar a comissão de PENDING; os restantes param aqui. */
+  private async claimPending(
+    tx: Prisma.TransactionClient,
+    id: string,
+    data: Prisma.CommissionUpdateManyMutationInput,
+  ) {
+    const claimed = await tx.commission.updateMany({ where: { id, status: CommissionStatus.PENDING }, data });
+    if (claimed.count === 0) throw new NotFoundException("Comissao nao encontrada ou estado invalido");
+    return tx.commission.findUniqueOrThrow({ where: { id } });
+  }
+
   async approve(id: string) {
     const commission = await this.prisma.commission.findUnique({ where: { id } });
     if (!commission || commission.status !== CommissionStatus.PENDING) throw new NotFoundException("Comissao nao encontrada ou estado invalido");
-    const updated = await this.prisma.commission.update({ where: { id }, data: { status: CommissionStatus.APPROVED, approvedAt: new Date() } });
-    await this.wallet.movePendingToAvailable(commission.affiliateId, Number(commission.valorComissao || 0));
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const updated = await this.claimPending(tx, id, { status: CommissionStatus.APPROVED, approvedAt: new Date() });
+      await this.wallet.movePendingToAvailable(commission.affiliateId, Number(commission.valorComissao || 0), tx);
+      return updated;
+    });
 
     const affiliate = await this.prisma.affiliate.findUnique({ where: { id: commission.affiliateId } });
     if (affiliate?.userId) {
@@ -152,8 +166,11 @@ export class CommissionsService {
   async reject(id: string, notas?: string) {
     const commission = await this.prisma.commission.findUnique({ where: { id } });
     if (!commission || commission.status !== CommissionStatus.PENDING) throw new NotFoundException("Comissao nao encontrada ou estado invalido");
-    const updated = await this.prisma.commission.update({ where: { id }, data: { status: CommissionStatus.REJECTED, notas } });
-    await this.wallet.rejectPending(commission.affiliateId, Number(commission.valorComissao || 0));
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const updated = await this.claimPending(tx, id, { status: CommissionStatus.REJECTED, notas });
+      await this.wallet.rejectPending(commission.affiliateId, Number(commission.valorComissao || 0), tx);
+      return updated;
+    });
 
     const affiliate = await this.prisma.affiliate.findUnique({ where: { id: commission.affiliateId } });
     if (affiliate?.userId) {

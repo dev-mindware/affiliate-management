@@ -29,6 +29,7 @@ import { useState, useEffect, useMemo } from "react";
 import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@workspace/utils";
+import { changePasswordAction } from "@/actions/change-password";
 import { profileService } from "@/services/profile-service";
 import { ANGOLAN_BANKS } from "@/constants/banks";
 import { ibanSchema } from "@/schemas/register";
@@ -127,6 +128,7 @@ export function SettingsContent() {
   });
 
   const [passwordForm, setPasswordForm] = useState({
+    currentPassword: "",
     newPassword: "",
     confirmPassword: "",
   });
@@ -160,6 +162,10 @@ export function SettingsContent() {
   };
 
   const handleChangePassword = async () => {
+    if (!passwordForm.currentPassword) {
+      toast.error("Indique a sua palavra-passe actual.");
+      return;
+    }
     if (passwordForm.newPassword.trim().length < 6) {
       toast.error("A nova palavra-passe deve ter pelo menos 6 caracteres.");
       return;
@@ -170,11 +176,15 @@ export function SettingsContent() {
     }
     setIsChangingPassword(true);
     try {
-      await profileService.changePassword(passwordForm.newPassword);
-      setPasswordForm({ newPassword: "", confirmPassword: "" });
-      toast.success("Palavra-passe alterada com sucesso!");
-    } catch (error: any) {
-      toast.error(error?.response?.data?.detail || error?.response?.data?.message || "Erro ao alterar a palavra-passe.");
+      const result = await changePasswordAction(passwordForm.currentPassword, passwordForm.newPassword);
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+      setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
+      toast.success("Palavra-passe alterada. As outras sessões foram terminadas.");
+    } catch {
+      toast.error("Erro ao alterar a palavra-passe.");
     } finally {
       setIsChangingPassword(false);
     }
@@ -416,6 +426,19 @@ export function SettingsContent() {
                   </Button>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
+                  <Field className="sm:col-span-2">
+                    <FieldLabel htmlFor="settings-current-password">Palavra-passe actual</FieldLabel>
+                    <FieldContent>
+                      <Input
+                        id="settings-current-password"
+                        type="password"
+                        autoComplete="current-password"
+                        placeholder="••••••••"
+                        value={passwordForm.currentPassword}
+                        onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
+                      />
+                    </FieldContent>
+                  </Field>
                   <Field>
                     <FieldLabel htmlFor="settings-new-password">Nova palavra-passe</FieldLabel>
                     <FieldContent>
