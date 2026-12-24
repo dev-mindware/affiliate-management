@@ -450,37 +450,6 @@ export class MindgestEmailLayout {
   }
 
   // =========================================================================
-  // Novo lead de parceiro (Para Administradores)
-  // =========================================================================
-  static renderNewLeadAdmin(data: { affiliate: any; lead: any }): RenderedEmail {
-    const contentHtml = [
-      this.greeting("Administrador"),
-      this.paragraph(
-        `O parceiro ${this.strong(data.affiliate?.nomeCompleto || "-")} registou um novo lead que está ${this.tag("A AGUARDAR CONTACTO")}.`,
-      ),
-      this.details("Detalhes do lead", [
-        ["Cliente", data.lead?.clientNome],
-        ["Telefone", data.lead?.clientTelefone],
-        ["Notas", data.lead?.notas],
-        ["Parceiro", data.affiliate?.nomeCompleto],
-        ["Email do parceiro", data.affiliate?.email],
-      ]),
-      this.note("Como tratar:", "contacte o cliente e actualize o estado do lead no menu Leads do painel."),
-    ].join("");
-
-    return {
-      subject: `[Admin] Novo lead: ${String(data.lead?.clientNome || "Cliente").replace(/[\r\n]+/g, " ")}`,
-      html: this.render({
-        title: "Novo lead a aguardar contacto.",
-        eyebrow: "Alerta de administração",
-        preheader: `Novo lead de ${data.affiliate?.nomeCompleto || "um parceiro"}.`,
-        contentHtml,
-        footerNote: "Notificação interna para administradores do Portal de Parceiros.",
-      }),
-    };
-  }
-
-  // =========================================================================
   // MODELO 6: Novo Pedido de Levantamento (Para Administradores)
   // =========================================================================
   static renderWithdrawalRequestedAdmin(data: { affiliate: any; withdrawal: any }): RenderedEmail {

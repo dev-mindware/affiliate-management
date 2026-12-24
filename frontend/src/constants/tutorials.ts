@@ -21,7 +21,7 @@ export interface TutorialVideo {
 export const TUTORIAL_CATEGORIES: { id: TutorialCategory; label: string }[] = [
   { id: "todos", label: "Todos" },
   { id: "inicio", label: "Primeiros Passos" },
-  { id: "comercial", label: "Leads & Clientes" },
+  { id: "comercial", label: "Clientes" },
   { id: "financeiro", label: "Comissões & Levantamentos" },
   { id: "recursos", label: "Planos & Materiais" },
 ];
@@ -45,9 +45,9 @@ export const TUTORIAL_VIDEOS: TutorialVideo[] = [
   },
   {
     id: "ep-03",
-    title: "03 — Gestão de Leads, Clientes Activos e Prevenção Anti-Churn",
+    title: "03 — Clientes Activos e Prevenção Anti-Churn",
     description:
-      "Como registar novos leads, acompanhar estados no funil comercial, gerir clientes activos e actuar preventivamente contra o churn.",
+      "Como acompanhar os clientes activos e actuar preventivamente contra o churn.",
     youtubeId: "VoFVXoj_WHo",
     category: "comercial",
   },

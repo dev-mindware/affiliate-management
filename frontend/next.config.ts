@@ -5,6 +5,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Evita que variáveis de servidor vazem para o client bundle por engano.
   poweredByHeader: false,
+  async redirects() {
+    // A área de Leads foi retirada; os links antigos vão para o painel.
+    return [{ source: "/leads/:path*", destination: "/dashboard", permanent: false }];
+  },
 };
 
 export default nextConfig;

@@ -26,13 +26,6 @@ export enum PartnerType {
   CERTIFIED_COMMERCIAL = "certified_commercial",
 }
 
-export enum LeadStatus {
-  NEW = "new",
-  CONTACTED = "contacted",
-  CONVERTED = "converted",
-  LOST = "lost",
-}
-
 export enum CommissionStatus {
   PENDING = "pending",
   APPROVED = "approved",
@@ -101,19 +94,6 @@ export interface Affiliate {
   created_at: string;
 }
 
-export interface Lead {
-  id: string;
-  affiliate_id: string;
-  affiliate_nome?: string;
-  service_id: number;
-  client_nome: string;
-  client_telefone: string;
-  notas?: string;
-  status: LeadStatus;
-  created_at: string;
-  updated_at: string;
-}
-
 export interface Commission {
   id: string;
   affiliate_id: string;
@@ -152,18 +132,6 @@ export interface WithdrawalRequest {
 }
 
 // DTOs
-export interface LeadAdminCreate {
-  client_nome: string;
-  client_telefone: string;
-  service_id: number;
-  notas?: string;
-  affiliate_code: string;
-}
-
-export interface LeadUpdate {
-  status: LeadStatus;
-}
-
 export interface AffiliateUpdate {
   status?: AffiliateStatus;
   comissao_percentagem?: number;

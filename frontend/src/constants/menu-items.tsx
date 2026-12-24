@@ -70,11 +70,6 @@ export const affiliateMenuItems: MenuStructure = {
       icon: <Icon name="Users" />,
     },
     {
-      name: "Leads",
-      url: "/leads",
-      icon: <Icon name="UserPlus" />,
-    },
-    {
       name: "Carteira",
       url: "/wallet",
       icon: <Icon name="Wallet" />,

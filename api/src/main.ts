@@ -81,7 +81,7 @@ async function bootstrap() {
     .addTag("public", "Publicly accessible service and informational endpoints")
     .addTag("affiliates", "Affiliate profile management endpoints")
     .addTag("services", "Service catalog management endpoints")
-    .addTag("leads", "Lead collection and notification endpoints")
+    .addTag("leads", "Leads already registered (admin only)")
     .addTag("commissions", "Affiliate commission tracking endpoints")
     .addTag("wallet", "Affiliate wallet balances and summary")
     .addTag("withdrawals", "Payment withdrawal request processing")
