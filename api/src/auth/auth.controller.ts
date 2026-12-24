@@ -81,11 +81,11 @@ export class AuthController {
 
   @ApiBearerAuth()
   @Post("change-password")
-  @ApiOperation({ summary: "Change current user password", description: "Updates the password for the currently authenticated user." })
+  @ApiOperation({ summary: "Change current user password", description: "Requires the current password, ends other sessions and returns new tokens." })
   @ApiResponse({ status: 200, description: "Password successfully updated." })
   @ApiResponse({ status: 400, description: "Validation error." })
   changePassword(@CurrentUser() user: any, @Body() body: ChangePasswordDto) {
-    return this.auth.changePassword(user.id, body.new_password);
+    return this.auth.changePassword(user.id, body.current_password, body.new_password);
   }
 
   @ApiBearerAuth()
