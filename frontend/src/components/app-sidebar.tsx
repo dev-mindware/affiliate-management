@@ -19,7 +19,7 @@ export function AppSidebar(props: Partial<React.ComponentProps<typeof GlobalSide
   };
 
   const userData = {
-    name: (user as any)?.nome_completo || user?.email || "Afiliado Mindware",
+    name: (user as any)?.affiliate?.nome_completo || (user as any)?.nome_completo || user?.email || "Parceiro Mindware",
     email: user?.email || "affiliate@mindware.ao",
     avatar: "",
   };

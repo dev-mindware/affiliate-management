@@ -65,9 +65,9 @@ O foco principal do programa comercial é o **Partners Program**.
    - **Email**
    - **Senha** (mínimo 6 caracteres)
    - **Telefone** (opcional)
-   - **Banco** (ex.: BAI, BIC, BCI, SOL, BFA, Atlântico)
-   - **Conta bancária / IBAN** (formato angolano, ex.: `AO06…`)
-3. Submeta o formulário.
+3. Submeta o formulário. A página seguinte mostra os próximos passos.
+
+Os dados bancários só são pedidos no primeiro levantamento.
 
 **O que acontece a seguir**
 
@@ -165,7 +165,7 @@ O link de convite tem o formato:
 
 ### 4.4 Levantamentos recentes
 
-Tabela com os últimos pedidos de saque: data, valor, estado, conta bancária e link do comprovativo (quando disponível).
+Tabela com os últimos pedidos de levantamento: data, valor, estado, conta bancária e link do comprovativo (quando disponível).
 
 ---
 
@@ -243,12 +243,12 @@ Nesta página apenas **consulta e filtra** — não edita dados do cliente.
 | Card | Significado |
 |------|-------------|
 | **Saldo Disponível** | Pode ser levantado |
-| **Saldo Pendente** | Ainda não liberado para saque |
+| **Saldo Pendente** | Ainda não liberado para levantamento |
 | **Total Recebido** | Total já levantado / processado |
 
-### 7.2 Solicitar saque
+### 7.2 Pedir levantamento
 
-1. Em **Carteira**, clique em **Solicitar Saque**.
+1. Em **Carteira**, clique em **Solicitar levantamento**.
 2. Indique o **valor** (mínimo **5.000 Kz**; não pode exceder o saldo disponível).
 3. Use a conta registada no perfil **ou** escolha **Usar outra conta** (banco + IBAN).
 4. Confirme o pedido.
@@ -257,11 +257,11 @@ Nesta página apenas **consulta e filtra** — não edita dados do cliente.
 
 - Valor mínimo: **5.000 Kz**.
 - O botão fica desativado se o saldo disponível for inferior ao mínimo.
-- Ao pedir o saque, o valor é reservado/debitado do saldo disponível e o pedido fica **Pendente**.
+- Ao pedir o levantamento, o valor é reservado/debitado do saldo disponível e o pedido fica **Pendente**.
 - A equipa financeira analisa, aprova ou rejeita.
 - Se for **rejeitado**, o valor volta ao saldo disponível.
 - Se for **aprovado**, o comprovativo pode ficar disponível no histórico.
-- Tempo típico de processamento: **1 a 3 dias úteis** (sujeito a prazos bancários).
+- Tempo típico de processamento: **24h a 48h úteis** (sujeito a prazos bancários).
 
 ### 7.3 Histórico de levantamentos
 
@@ -279,13 +279,13 @@ A página **Planos** mostra os planos ativos do Partners Program que pode promov
 |-------|-----------------|---------------|-----------------|--------------|
 | **BASE** | 5.445,22 | 20% | 15% + bónus de nível | Não exigida |
 | **SMART** | 11.998,22 | 20% | 15% + bónus de nível | Não exigida |
-| **PRO** | 14.899,22 | 20% | 15% + bónus de nível | **Exige Certificação Comercial aprovada** |
+| **PRO** | 19.998,22 | 20% | 15% + bónus de nível | **Exige Certificação Comercial aprovada** |
 
 Na tabela do portal também vê:
 
 - valor estimado do 1.º pagamento;
 - badge **Certificado** quando o plano é exclusivo de parceiros certificados;
-- estado **Ativo / Inativo** relativamente à sua elegibilidade (ex.: PRO inativo se ainda não estiver certificado).
+- estado **Ativo**, ou **Requer certificação** no plano PRO enquanto não estiver certificado.
 
 > Os preços e percentagens podem ser atualizados pela Mindware. Consulte sempre a página **Planos** no portal para os valores vigentes.
 
@@ -298,9 +298,7 @@ Acessível pelo botão **Simulador** no cabeçalho.
 Permite estimar ganhos com base em:
 
 - número de clientes ativos;
-- plano escolhido;
-- taxa de churn (%);
-- antiguidade média (meses).
+- plano escolhido.
 
 O simulador é **educativo**: não grava dados nem cria comissões reais. Use-o para planear metas e explicar o potencial do programa a novos parceiros.
 
@@ -397,7 +395,7 @@ Rota: **Configurações** (`/definitions`).
 
 ### Dados bancários
 
-Os dados bancários usados nos saques podem ser:
+Os dados bancários usados nos levantamentos podem ser:
 
 - os registados na conta; ou
 - uma conta alternativa indicada no momento do pedido de levantamento.
@@ -559,15 +557,15 @@ Sim. Qualquer subscrição ativa (mensal ou anual) atribuída ao seu perfil cont
 BASE e SMART: sim, para afiliados ativos. PRO: apenas com Certificação Comercial aprovada.
 
 **Quanto tempo demora um levantamento?**  
-Em regra, **1 a 3 dias úteis** após a submissão, dependendo da disponibilidade bancária e da análise financeira.
+Em regra, **24h a 48h úteis** após a submissão, dependendo da disponibilidade bancária e da análise financeira.
 
-**Qual é o valor mínimo de saque?**  
+**Qual é o valor mínimo de levantamento?**  
 **5.000 Kz**.
 
 **Posso editar o estado dos meus leads?**  
 Normalmente não. O afiliado cria e consulta; a equipa Mindware gere a evolução do estado.
 
-**O que acontece se o meu pedido de saque for rejeitado?**  
+**O que acontece se o meu pedido de levantamento for rejeitado?**  
 O valor regressa ao **saldo disponível**.
 
 **O login falha logo após o registo?**  
@@ -581,7 +579,7 @@ Provavelmente a conta ainda está **pendente de aprovação**. Aguarde a valida�
 
 - Partilhe sempre o **seu** link ou código (nunca o de outro parceiro).
 - Mantenha telefone e dados bancários atualizados.
-- Confirme o IBAN antes de cada saque, sobretudo se usar “outra conta”.
+- Confirme o IBAN antes de cada levantamento, sobretudo se usar “outra conta”.
 - Acompanhe o sino de notificações e a página de clientes.
 - Foque-se em clientes com alta retenção: o nível depende de **ativos**, não só de vendas pontuais.
 - Use o simulador para planear metas de nível (15, 40, 100, 250 clientes).
@@ -607,7 +605,7 @@ Para questões de conta, aprovação, certificação, comissões ou levantamento
 | Painel | Menu → Painel | Ver KPIs, copiar código/link, gráfico |
 | Comissões | Menu → Minhas Comissões | Listar e filtrar |
 | Clientes | Menu → Meus Clientes | Listar e filtrar |
-| Carteira | Menu → Carteira | Ver saldos, pedir saque, ver histórico |
+| Carteira | Menu → Carteira | Ver saldos, pedir levantamento, ver histórico |
 | Planos | Menu → Planos | Consultar planos e elegibilidade |
 | Sobre | Menu → Sobre | Ler regras e FAQ |
 | Configurações | Menu → Configurações | Editar perfil / aparência |

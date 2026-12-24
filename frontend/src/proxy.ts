@@ -13,6 +13,7 @@ export function proxy(request: NextRequest) {
   const isPublicPath =
     pathname === '/auth/login' ||
     pathname === '/auth/register' ||
+    pathname === '/auth/pending' ||
     pathname === '/auth/forgot-password' ||
     pathname === '/auth/reset-password' ||
     pathname === '/exemplares-emails.html' ||

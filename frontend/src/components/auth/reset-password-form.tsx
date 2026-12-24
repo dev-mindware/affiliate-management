@@ -154,7 +154,7 @@ export function ResetPasswordContent() {
           <div className="flex flex-col gap-6">
             <div className="flex flex-col items-center gap-2 text-center">
               <Image src={Logo} alt="Mindware Logo" className="size-20" priority />
-              <h1 className="text-2xl font-bold">Definir Nova Senha</h1>
+              <h1 className="text-2xl font-bold">Definir nova palavra-passe</h1>
               <p className="text-muted-foreground text-sm">
                 Escolha uma nova palavra-passe segura para a sua conta
               </p>

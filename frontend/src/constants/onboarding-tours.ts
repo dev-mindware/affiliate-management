@@ -26,104 +26,40 @@ export type TourDefinition = {
 export const ONBOARDING_TOURS: Record<OnboardingTourId, TourDefinition> = {
   dashboard: {
     id: "dashboard",
-    version: 2,
-    title: "Guia Completo do Painel do Parceiro",
+    version: 3,
+    title: "Guia do Painel do Parceiro",
     steps: [
       {
-        selector: '[data-tour="referral-code"]',
-        title: "Código de Indicação Exclusivo",
-        description:
-          "Este é o seu código pessoal único (formato MWD-AO-XXXX). Os seus clientes podem introduzi-lo no momento do cadastro no Mindgest para que a comissão fique vinculada à sua carteira.",
-        side: "bottom",
-        align: "start",
-      },
-      {
         selector: '[data-tour="referral-link"]',
-        title: "Link Oficial de Convite de Clientes",
+        title: "Partilhe o seu link",
         description:
-          "O seu link direto de afiliado (?ref=SEU_CODIGO). Quando um cliente se regista através deste link, a vinculação é 100% automática: receberá 20% no 1º mês e até 38% em todas as renovações mensais ou anuais.",
+          "Cada cliente que se registar por este link fica ligado à sua conta. Recebe 20% do primeiro pagamento e uma comissão em todas as renovações.",
         side: "bottom",
         align: "start",
-      },
-      {
-        selector: '[data-tour="partner-program"]',
-        title: "Mindgest Partners Program & Nível de Carreira",
-        description:
-          "Aqui visualiza o seu nível de parceria atual (Base, Silver, Gold, Platinum ou Elite). Cada escalão superior desbloqueia bónus mensais recorrentes (+5% até +23%) sobre a faturação de todas as empresas ativas no software.",
-        side: "bottom",
-        align: "start",
-      },
-      {
-        selector: '[data-tour="level-progress"]',
-        title: "Evolução e Progresso de Escalão",
-        description:
-          "Acompanhe quantos clientes ativos faltam para alcançar o próximo escalão. A subida de nível é automática ao atingir 15 clientes (Silver), 40 (Gold), 100 (Platinum) e 250 clientes ativos (Elite).",
-        side: "bottom",
-        align: "end",
       },
       {
         selector: '[data-tour="materials-banner"]',
-        title: "Materiais Oficiais de Apoio & Divulgação",
+        title: "Use os materiais prontos",
         description:
-          "Criámos materiais gráficos de alta conversão! Clique para descarregar o Pacote Completo (ZIP de 2.8 MB) com 11 artes profissionais e textos prontos para divulgar no WhatsApp, redes sociais e reuniões.",
+          "Tem artes e mensagens de WhatsApp prontas a enviar, já com o seu link de parceiro.",
         side: "bottom",
         align: "center",
       },
       {
         selector: '[data-tour="kpi-available"]',
-        title: "Saldo Disponível (Pronto para Levantamento)",
+        title: "Acompanhe o seu saldo",
         description:
-          "Comissões já validadas e liquidas prontas para transferência bancária. Assim que atingir o limiar mínimo de 5.000,00 Kz, pode solicitar o levantamento para o seu IBAN a qualquer momento.",
+          "As comissões do Mindgest ficam disponíveis assim que o pagamento do cliente é confirmado. Pode levantar a partir de 5.000 Kz.",
         side: "bottom",
         align: "center",
       },
       {
-        selector: '[data-tour="kpi-pending"]',
-        title: "Saldo Pendente (Em Validação)",
+        selector: '[data-tour="level-progress"]',
+        title: "Suba de nível",
         description:
-          "Comissões de subscrições recentes que se encontram em período de garantia (15 dias) ou compensação bancária. Passam para Saldo Disponível automaticamente assim que a liquidação for confirmada.",
+          "Com 15 clientes ativos chega ao nível Prata e ganha mais 5% nas renovações. Os níveis seguintes são Ouro (40), Platina (100) e Elite (250).",
         side: "bottom",
-        align: "center",
-      },
-      {
-        selector: '[data-tour="kpi-total"]',
-        title: "Total Ganho Histórico",
-        description:
-          "O valor bruto acumulado de todas as comissões geradas desde a aprovação da sua conta como parceiro. Demonstra o rendimento global produzido pelo seu trabalho de divulgação.",
-        side: "bottom",
-        align: "center",
-      },
-      {
-        selector: '[data-tour="kpi-clients"]',
-        title: "Contagem de Clientes Ativos",
-        description:
-          "Empresas que utilizam o Mindgest e mantêm planos ativos e pagos. Cada subscrição ativa gera comissão recorrente todos os meses diretamente na sua carteira de parceiro.",
-        side: "bottom",
-        align: "center",
-      },
-      {
-        selector: '[data-tour="kpi-rank"]',
-        title: "Posição no Ranking Nacional",
-        description:
-          "A sua posição de liderança face a todos os parceiros de Angola. Exibe a distância de clientes necessária para superar o afiliado à sua frente e conquistar prémios especiais.",
-        side: "bottom",
-        align: "center",
-      },
-      {
-        selector: '[data-tour="commission-chart"]',
-        title: "Gráfico de Desempenho e Comissões",
-        description:
-          "Analise a evolução das suas receitas ao longo do tempo. Alterne entre visão 'Mensal' (dia a dia no mês corrente) e 'Anual' (faturação acumulada) para monitorar os períodos de maior adesão.",
-        side: "top",
-        align: "center",
-      },
-      {
-        selector: '[data-tour="recent-withdrawals"]',
-        title: "Histórico de Levantamentos",
-        description:
-          "Acompanhe o estado dos seus pedidos de pagamento (Pendente, Aprovado ou Rejeitado). Quando a transferência bancária for executada, poderá descarregar o comprovativo bancário oficial diretamente nesta lista.",
-        side: "top",
-        align: "center",
+        align: "end",
       },
     ],
   },
@@ -135,7 +71,7 @@ export const ONBOARDING_TOURS: Record<OnboardingTourId, TourDefinition> = {
     steps: [
       {
         selector: '[data-tour="wallet-available"]',
-        title: "Saldo Disponível para Saque",
+        title: "Saldo Disponível para Levantamento",
         description:
           "O montante monetário líquido acumulado na sua conta, pronto a ser transferido para a sua conta bancária em Angola.",
         side: "bottom",
@@ -145,7 +81,7 @@ export const ONBOARDING_TOURS: Record<OnboardingTourId, TourDefinition> = {
         selector: '[data-tour="wallet-pending"]',
         title: "Saldo Retido ou em Processamento",
         description:
-          "Total de comissões que aguardam liquidação de faturas (período de carência de 15 dias) ou pedidos de saque em trânsito pela equipa financeira.",
+          "Comissões de serviços que ainda aguardam aprovação da equipa Mindware.",
         side: "bottom",
         align: "start",
       },
@@ -169,7 +105,7 @@ export const ONBOARDING_TOURS: Record<OnboardingTourId, TourDefinition> = {
         selector: '[data-tour="bank-details-card"]',
         title: "Coordenadas Bancárias & IBAN de Recebimento",
         description:
-          "Mostra o Banco e o IBAN cadastrados. Os pagamentos são efetuados via transferência bancária exclusivamente para esta conta. Mantenha os dados sempre atualizados nas Definições.",
+          "Mostra o Banco e o IBAN registados no seu perfil. Mantenha-os atualizados nas Configurações. Em cada pedido também pode indicar outra conta.",
         side: "bottom",
         align: "start",
       },
@@ -177,7 +113,7 @@ export const ONBOARDING_TOURS: Record<OnboardingTourId, TourDefinition> = {
         selector: '[data-tour="withdrawals-table"]',
         title: "Relação de Pedidos e Estados",
         description:
-          "Tabela cronológica de todos os seus saques com data de solicitação, valor em Kwanzas, conta de destino e estado (Pendente, Aprovado ou Rejeitado).",
+          "Tabela cronológica de todos os seus levantamentos com data de solicitação, valor em Kwanzas, conta de destino e estado (Pendente, Aprovado ou Rejeitado).",
         side: "top",
         align: "center",
       },
@@ -241,7 +177,7 @@ export const ONBOARDING_TOURS: Record<OnboardingTourId, TourDefinition> = {
         selector: '[data-tour="art-single-download"]',
         title: "Download Individual Organizado",
         description:
-          "Prefere enviar apenas uma arte específica? O botão 'Baixar' transfere a imagem isolada com nomenclatura comercial limpa e padronizada.",
+          "Prefere enviar apenas uma arte específica? O botão 'Descarregar' transfere a imagem isolada com nomenclatura comercial limpa e padronizada.",
         side: "top",
         align: "center",
       },
@@ -295,7 +231,7 @@ export const ONBOARDING_TOURS: Record<OnboardingTourId, TourDefinition> = {
       },
       {
         selector: '[data-tour="anti-churn-badge"]',
-        title: "Alerta Anti-Churn (7 Dias de Carência)",
+        title: "Pagamentos em atraso (7 dias)",
         description:
           "Se uma empresa indicar pagamento falhado, dispõe de 7 dias de carência legal antes do cancelamento da licença. Contacte o cliente para ajudá-lo a renovar e preserve a sua comissão recorrente!",
         side: "bottom",
@@ -345,7 +281,7 @@ export const ONBOARDING_TOURS: Record<OnboardingTourId, TourDefinition> = {
         selector: '[data-tour="ranking-tiers-table"]',
         title: "Escalação de Escalões e Bónus Recorrente",
         description:
-          "Os 4 patamares de carreira: Silver (15 clientes = +5% bónus), Gold (40 clientes = +10% bónus), Platinum (100 clientes = +17% bónus) e Elite (250 clientes = +23% bónus cumulativo com a taxa base).",
+          "Os 4 patamares de carreira: Prata (15 clientes = +5% bónus), Ouro (40 clientes = +12% bónus), Platina (100 clientes = +18% bónus) e Elite (250 clientes = +23% bónus cumulativo com a taxa base).",
         side: "top",
         align: "center",
       },
@@ -369,7 +305,7 @@ export const ONBOARDING_TOURS: Record<OnboardingTourId, TourDefinition> = {
         selector: '[data-tour="ranking-tips"]',
         title: "Estratégia de Crescimento Rápido",
         description:
-          "Apresente o Mindgest a minimercados de bairro, lojas de informática, restaurantes e prestadores de serviços da sua rede de contactos para atingir o nível Silver rapidamente.",
+          "Apresente o Mindgest a minimercados de bairro, lojas de informática, restaurantes e prestadores de serviços da sua rede de contactos para atingir o nível Prata rapidamente.",
         side: "top",
         align: "start",
       },
@@ -406,18 +342,10 @@ export const ONBOARDING_TOURS: Record<OnboardingTourId, TourDefinition> = {
         align: "start",
       },
       {
-        selector: '[data-tour="sim-churn-field"]',
-        title: "Taxa de Churn & Bónus de Retenção",
-        description:
-          "O churn mede cancelamentos anuais. Manter a retenção alta (< 2% de cancelamentos) adiciona um bónus de +2% à sua comissão mensal recorrente! Passe o cursor pelo ícone de informação para consultar os escalões.",
-        side: "bottom",
-        align: "start",
-      },
-      {
         selector: '[data-tour="sim-immediate"]',
         title: "Comissão de Entrada e Nível de Carreira",
         description:
-          "Exibe a taxa efetiva total, combinando a taxa base do escalão com os bónus de retenção e antiguidade conquistados.",
+          "Exibe a taxa efetiva total, que soma a comissão base de 15% ao bónus do seu nível.",
         side: "top",
         align: "center",
       },
@@ -425,7 +353,7 @@ export const ONBOARDING_TOURS: Record<OnboardingTourId, TourDefinition> = {
         selector: '[data-tour="sim-recurring"]',
         title: "Renda Mensal Recorrente Acumulada",
         description:
-          "A projeção de rendimento mensal garantido e a faturação anual estimada com base na sua carteira ativa de clientes.",
+          "A projeção de rendimento mensal e a faturação anual estimada com base na sua carteira ativa de clientes.",
         side: "top",
         align: "center",
       },

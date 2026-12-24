@@ -50,7 +50,7 @@ function WithdrawalActivityItem({ item }: { item: any }) {
         <Icon name={cfg.icon as any} className={cn("size-4", cfg.color)} />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-foreground truncate">Saque Solicitado</p>
+        <p className="text-sm font-semibold text-foreground truncate">Levantamento solicitado</p>
         <p className="text-xs text-muted-foreground">{formatDate(item.created_at)}</p>
       </div>
       <div className="text-right shrink-0">
@@ -128,7 +128,7 @@ export function WalletContent() {
             disabled={!canWithdraw}
           >
             <Icon name="ArrowUpRight" className="size-4 mr-1.5" />
-            {canWithdraw ? "Solicitar Saque" : `Mínimo: ${formatCurrency(WITHDRAWAL_MINIMUM)}`}
+            {canWithdraw ? "Solicitar levantamento" : `Mínimo: ${formatCurrency(WITHDRAWAL_MINIMUM)}`}
           </Button>
         </div>
 
@@ -162,7 +162,7 @@ export function WalletContent() {
           actionLabel="Alterar IBAN"
         >
           <p className="text-xs text-muted-foreground font-mono break-all">
-            {[profile?.banco || "Banco não definido", profile?.conta_bancaria || "IBAN não cadastrado"].join(" • ")}
+            {[profile?.banco || "Banco não definido", profile?.conta_bancaria || "IBAN não registado"].join(" • ")}
           </p>
         </OverviewSectionCard>
 
@@ -181,7 +181,7 @@ export function WalletContent() {
           <Tabs value={chartTab} onValueChange={(v) => setChartTab(v as ChartTab)}>
             <TabsList>
               <TabsTrigger value="earned" className="text-xs">Ganhos</TabsTrigger>
-              <TabsTrigger value="withdrawn" className="text-xs">Saques</TabsTrigger>
+              <TabsTrigger value="withdrawn" className="text-xs">Levantamentos</TabsTrigger>
             </TabsList>
           </Tabs>
         }
@@ -236,8 +236,8 @@ export function WalletContent() {
         )}
       </OverviewSectionCard>
 
-      {/* ── Histórico de Saques ── */}
-      <OverviewSectionCard dataTour="withdrawals-table" title="Histórico de Saques" icon="History">
+      {/* ── Histórico de levantamentos ── */}
+      <OverviewSectionCard dataTour="withdrawals-table" title="Histórico de levantamentos" icon="History">
         <div className="block sm:hidden">
           {isLoadingWithdrawals ? (
             <div className="space-y-2">
@@ -251,7 +251,7 @@ export function WalletContent() {
                 <Icon name="History" className="h-5 w-5" />
               </div>
               <p className="text-xs text-center">
-                Nenhuma solicitação de saque ainda.
+                Ainda não pediu nenhum levantamento.
                 <br />O seu histórico aparecerá aqui.
               </p>
             </div>
@@ -265,8 +265,8 @@ export function WalletContent() {
             data={withdrawals || []}
             columns={columns}
             isLoading={isLoadingWithdrawals}
-            emptyTitle="Nenhum saque encontrado"
-            emptyDescription="Você ainda não realizou nenhuma solicitação de saque."
+            emptyTitle="Nenhum levantamento encontrado"
+            emptyDescription="Ainda não pediu nenhum levantamento."
             emptyIcon="History"
           />
         </div>

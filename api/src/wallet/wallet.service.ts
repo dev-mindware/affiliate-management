@@ -167,7 +167,7 @@ export class WalletService {
 
   async requestWithdrawal(affiliate: any, data: any) {
     const amount = Number(data.valor);
-    if (amount < WITHDRAWAL_MINIMUM) throw new BadRequestException("O valor minimo para levantamento e de 5.000 Kz");
+    if (amount < WITHDRAWAL_MINIMUM) throw new BadRequestException("O valor mínimo para levantamento é de 5.000 Kz");
     await this.ensureWallet(affiliate.id);
     // Decremento atomico condicional: so passa se houver saldo suficiente,
     // evitando overdraw/race em pedidos concorrentes.

@@ -341,7 +341,7 @@ export function ClientsPageContent() {
         <div className="flex items-center gap-2">
           <Icon name="ShieldAlert" className="size-4 text-primary shrink-0" />
           <span className="text-muted-foreground">
-            <strong className="text-foreground">Prevenção Anti-Churn:</strong> Dispõe de 7 dias de carência para auxiliar clientes com pagamento pendente a renovar a licença e manter a sua comissão recorrente.
+            <strong className="text-foreground">Pagamentos em atraso:</strong> Dispõe de 7 dias de carência para auxiliar clientes com pagamento pendente a renovar a licença e manter a sua comissão recorrente.
           </span>
         </div>
       </div>

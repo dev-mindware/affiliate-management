@@ -67,7 +67,8 @@ export function OnboardingTourButton({
       variant="outline"
       size="sm"
       onClick={() => startTour()}
-      title={tourDef?.title ?? "Ver guia interativo desta tela"}
+      title={tourDef?.title ?? "Ver guia interativo desta página"}
+      aria-label="Ver guia"
       className={`h-8 gap-1.5 rounded-lg border-primary/25 bg-background/90 text-xs font-semibold text-foreground shadow-2xs hover:border-primary/50 hover:bg-primary/5 hover:text-primary transition-all cursor-pointer ${className}`}
     >
       <Icon name="CircleHelp" className="size-3.5 text-primary" />

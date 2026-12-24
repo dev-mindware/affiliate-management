@@ -25,9 +25,11 @@ type InputProps = {
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   (
-    { label, error, startIcon, endIcon, className, type = "text", onChange, value, name, ...props },
+    { label, error, startIcon, endIcon, className, type = "text", onChange, value, name, id, ...props },
     ref
   ) => {
+    const generatedId = React.useId();
+    const inputId = id ?? generatedId;
     const [showPassword, setShowPassword] = React.useState(false);
     const isPassword = type === "password";
     const isQuantidade = type === "quantity";
@@ -79,7 +81,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="w-full">
         {label && (
-          <label className="block mb-1 text-sm font-medium text-foreground">
+          <label htmlFor={inputId} className="block mb-1 text-sm font-medium text-foreground">
             {label}
           </label>
         )}
@@ -89,6 +91,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             <button
               type="button"
               onClick={handleDecrement}
+              aria-label="Diminuir"
               className="flex items-center justify-center w-10 h-10 rounded-md bg-muted hover:bg-muted/80"
             >
               <Minus className="w-5 h-5 text-foreground" />
@@ -105,6 +108,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             >
               <input
                 ref={ref}
+                id={inputId}
                 name={name}
                 type="number"
                 inputMode="numeric"
@@ -125,6 +129,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             <button
               type="button"
               onClick={handleIncrement}
+              aria-label="Aumentar"
               className="flex items-center justify-center w-10 h-10 rounded-md bg-muted hover:bg-muted/80"
             >
               <Plus className="w-5 h-5 text-foreground" />
@@ -149,7 +154,9 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             )}
             <input
               ref={ref}
+              id={inputId}
               type={inputType}
+              aria-invalid={error ? true : undefined}
               name={name}
               value={value}
               onChange={onChange}
@@ -163,6 +170,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Ocultar palavra-passe" : "Mostrar palavra-passe"}
                 className="ml-2 text-muted-foreground focus:outline-none"
               >
                 {showPassword ? (

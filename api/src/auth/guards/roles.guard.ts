@@ -27,7 +27,7 @@ export class RolesGuard implements CanActivate {
     if (allowedRolesLower.includes("affiliate") && userRoleLower === "affiliate") {
       const statusLower = user.affiliate?.status ? String(user.affiliate.status).toLowerCase() : "";
       if (statusLower !== "active") {
-        throw new ForbiddenException("Afiliado nao esta activo");
+        throw new ForbiddenException("A sua conta de parceiro não está ativa");
       }
     }
 

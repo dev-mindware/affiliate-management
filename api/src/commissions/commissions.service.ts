@@ -127,7 +127,7 @@ export class CommissionsService {
       await this.notifications.create({
         userId: affiliate.userId,
         title: "Comissão Aprovada!",
-        message: `Sua comissão no valor de Kz ${commission.valorComissao} para o cliente ${commission.clientNome} foi aprovada e está disponível para saque!`,
+        message: `A sua comissão no valor de Kz ${commission.valorComissao} para o cliente ${commission.clientNome} foi aprovada e está disponível para levantamento!`,
         type: "commission",
         entity: "Commission",
         entityId: updated.id,
@@ -160,7 +160,7 @@ export class CommissionsService {
       await this.notifications.create({
         userId: affiliate.userId,
         title: "Comissão Rejeitada",
-        message: `Sua comissão no valor de Kz ${commission.valorComissao} para o cliente ${commission.clientNome} foi rejeitada pelo administrador. Motivo: ${notas || "Nenhuma justificativa fornecida."}`,
+        message: `A sua comissão no valor de Kz ${commission.valorComissao} para o cliente ${commission.clientNome} foi rejeitada pelo administrador. Motivo: ${notas || "Nenhuma justificativa fornecida."}`,
         type: "commission",
         entity: "Commission",
         entityId: updated.id,

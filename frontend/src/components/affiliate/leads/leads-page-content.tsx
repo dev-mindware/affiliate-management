@@ -14,7 +14,7 @@ export function LeadsPageContent() {
       <div className="flex items-center justify-between">
         <TitleList
           title="Leads"
-          suTitle="Acompanhe e gerencie os seus potenciais clientes."
+          suTitle="Acompanhe e faça a gestão dos seus potenciais clientes."
         />
         <Button
           className="flex items-center gap-2"

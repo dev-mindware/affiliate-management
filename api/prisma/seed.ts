@@ -148,7 +148,7 @@ async function main() {
       code: PartnerPlanCode.PRO,
       name: "PRO",
       description: "Plano PRO do Mindgest Partners Program",
-      price: 14899.22,
+      price: 19998.22,
       firstMonthlyPercent: 20,
       recurringMonthlyPercent: 15,
       annualFirstPercent: 20,

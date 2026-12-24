@@ -17,7 +17,7 @@ export function TitleList({
     <div className="flex items-center justify-between">
       <div>
         {title && (
-          <h2 className="text-2xl text-start md:text-start">{title}</h2>
+          <h1 className="text-2xl text-start md:text-start">{title}</h1>
         )}
         {suTitle && (
           <p className="text-start text-muted-foreground sm:text-start">

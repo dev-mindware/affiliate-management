@@ -174,10 +174,10 @@ export class AuthService implements OnModuleInit {
   async login(email: string, password: string) {
     const user = await this.prisma.user.findUnique({ where: { email }, include: { affiliate: true } });
     if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
-      throw new UnauthorizedException("Credenciais invalidas");
+      throw new UnauthorizedException("Email ou palavra-passe incorretos");
     }
     if (user.role === UserRole.AFFILIATE && user.affiliate?.status === AffiliateStatus.PENDING_APPROVAL) {
-      throw new ForbiddenExceptionLike("Conta pendente de aprovacao");
+      throw new ForbiddenExceptionLike("Conta pendente de aprovação");
     }
     const payload = { sub: user.id, email: user.email, role: user.role };
     const accessToken = await this.jwt.signAsync({ ...payload, type: "access" });

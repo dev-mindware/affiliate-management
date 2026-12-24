@@ -98,7 +98,7 @@ export function ForgotPasswordContent() {
                     href="/auth/login"
                     className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 transition-colors"
                   >
-                    <ArrowLeft className="size-3.5" /> Lembra-se da senha? Iniciar sessão
+                    <ArrowLeft className="size-3.5" /> Lembra-se da palavra-passe? Iniciar sessão
                   </Link>
                 </div>
               </form>

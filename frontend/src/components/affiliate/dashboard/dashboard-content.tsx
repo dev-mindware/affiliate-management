@@ -26,20 +26,15 @@ import {
   TitleList,
 } from "@workspace/ui";
 import { formatCurrency, formatDate } from "@workspace/utils";
+import { PARTNER_LEVEL_LABELS } from "@/constants/partner-levels";
+import { buildReferralLink } from "@/lib/referral";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
+  GettingStartedCard,
   KpiMetricCard,
   OverviewSectionCard,
   PartnerQuickActions,
 } from "./widgets";
-
-const levelLabels: Record<string, string> = {
-  none: "Sem nível",
-  silver: "Silver Partner",
-  gold: "Gold Partner",
-  platinum: "Platinum Partner",
-  elite: "Elite Partner",
-};
 
 const certificationLabels: Record<string, string> = {
   not_eligible: "Ainda não elegível",
@@ -140,17 +135,16 @@ export function DashboardContent({ mindgestAppUrl }: DashboardContentProps) {
     ? Math.min(100, (program.active_clients / (program.active_clients + program.clients_to_next_level)) * 100)
     : 100;
 
-  const mindgestBase = mindgestAppUrl.replace(/\/+$/, "");
-  const referralLink = profile?.codigo_afiliado
-    ? `${mindgestBase}/auth/register?ref=${profile.codigo_afiliado}`
-    : "";
+  const referralLink = buildReferralLink(mindgestAppUrl, profile?.codigo_afiliado);
+  const isNewPartner = Boolean(program) && program?.active_clients === 0;
+  const rank = kpis?.rank_info?.rank;
 
   const currentLevelLabel =
-    levelLabels[program?.partner_level ?? "none"] ?? "Parceiro Mindware";
+    PARTNER_LEVEL_LABELS[program?.partner_level ?? "none"] ?? "Parceiro Mindware";
 
   return (
     <div className="flex flex-col gap-5 md:gap-6">
-      {/* ── Row 1: Header & Toolbar (Nora AdaptiveRoleDashboardShell pattern) ── */}
+      {/* ── Header & Toolbar (Nora AdaptiveRoleDashboardShell pattern) ── */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <TitleList
           title={profile?.nome_completo ? `Olá, ${profile.nome_completo}` : "Painel do Parceiro"}
@@ -181,7 +175,130 @@ export function DashboardContent({ mindgestAppUrl }: DashboardContentProps) {
         </div>
       </div>
 
-      {/* ── Row 2: KPI Grid (4 balanced cards — Nora MindgestKpiGrid pattern) ── */}
+      {/* ── Link de parceiro: a primeira coisa de que um parceiro precisa ── */}
+      <OverviewSectionCard
+        title="Partilhe o seu link de parceiro"
+        icon="Link"
+        headerAction={
+          profile?.codigo_afiliado ? (
+            <Button variant="outline" size="sm" asChild className="gap-1.5 h-8 text-xs">
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(
+                  `Olá! Registe a sua empresa no software de faturação certificado Mindgest através deste link: ${referralLink}`,
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Icon name="Share2" className="size-3.5 text-muted-foreground" />
+                <span>WhatsApp</span>
+              </a>
+            </Button>
+          ) : undefined
+        }
+      >
+        <div className="space-y-3">
+          <p className="text-xs text-muted-foreground">
+            Os clientes que se registarem por este link ficam ligados à sua conta e geram comissões para si.
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div
+              data-tour="referral-code"
+              className="rounded-md border bg-muted/20 p-3 flex items-center justify-between gap-2"
+            >
+              <div className="min-w-0">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Código
+                </span>
+                <p className="text-sm font-mono font-bold text-primary truncate select-all">
+                  {profile?.codigo_afiliado || "..."}
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!profile?.codigo_afiliado}
+                onClick={() => {
+                  if (profile?.codigo_afiliado) {
+                    navigator.clipboard.writeText(profile.codigo_afiliado);
+                    toast.success("Código de afiliado copiado!");
+                  }
+                }}
+                aria-label="Copiar código"
+                className="h-8 px-2.5 shrink-0"
+              >
+                <Icon name="Copy" className="size-3.5" />
+              </Button>
+            </div>
+
+            <div
+              data-tour="referral-link"
+              className="sm:col-span-2 rounded-md border bg-muted/20 p-3 flex items-center justify-between gap-2"
+            >
+              <div className="min-w-0 flex-1">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Link Oficial de Indicação
+                </span>
+                <p className="text-xs font-mono text-foreground/80 truncate select-all">
+                  {referralLink || "A carregar..."}
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={!referralLink}
+                  onClick={() => {
+                    if (referralLink) {
+                      navigator.clipboard.writeText(referralLink);
+                      toast.success("Link de convite copiado!");
+                    }
+                  }}
+                  className="h-8 gap-1.5 text-xs"
+                >
+                  <Icon name="Copy" className="size-3.5" />
+                  <span>Copiar</span>
+                </Button>
+                {referralLink && (
+                  <Button variant="outline" size="icon" asChild className="size-8" title="Testar link">
+                    <a aria-label="Abrir o link" href={referralLink} target="_blank" rel="noopener noreferrer">
+                      <Icon name="ExternalLink" className="size-3.5" />
+                    </a>
+                  </Button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div
+            data-tour="materials-banner"
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t text-xs"
+          >
+            <span className="text-muted-foreground">
+              Precisa de banners e roteiros de vendas para divulgar o Mindgest?
+            </span>
+            <div className="flex items-center gap-2 shrink-0">
+              <Button variant="outline" size="sm" asChild className="h-7 text-xs gap-1">
+                <a href="/mindgest-materiais-parceiros.zip" download>
+                  <Icon name="Download" className="size-3" />
+                  <span>ZIP</span>
+                </a>
+              </Button>
+              <Button variant="ghost" size="sm" asChild className="h-7 text-xs text-primary gap-1">
+                <Link href="/materiais">
+                  <span>Ver Materiais</span>
+                  <Icon name="ArrowRight" className="size-3" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </OverviewSectionCard>
+
+      {isNewPartner && <GettingStartedCard />}
+
+      {/* ── KPI Grid (4 balanced cards — Nora MindgestKpiGrid pattern) ── */}
       <section className="grid grid-cols-2 gap-2.5 sm:gap-3 md:gap-4 lg:grid-cols-4">
         <KpiMetricCard
           dataTour="kpi-available"
@@ -199,7 +316,7 @@ export function DashboardContent({ mindgestAppUrl }: DashboardContentProps) {
           format="currency"
           icon="Clock"
           variant="amber"
-          badgeText="Em validação"
+          badgeText="A aguardar aprovação"
         />
         <KpiMetricCard
           dataTour="kpi-total"
@@ -217,14 +334,12 @@ export function DashboardContent({ mindgestAppUrl }: DashboardContentProps) {
           icon="Users"
           variant="primary"
           badgeText={
-            kpis?.rank_info
-              ? `${kpis.rank_info.rank}º lugar no ranking`
-              : "Subscrições ativas"
+            rank ? `${rank}º lugar no ranking` : "Subscrições ativas"
           }
         />
       </section>
 
-      {/* ── Row 3: Charts Row (2/3 AreaChart + 1/3 Carreira & Ranking — 1 card per cell) ── */}
+      {/* ── Charts Row (2/3 AreaChart + 1/3 Carreira & Ranking — 1 card per cell) ── */}
       <div className="grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <OverviewSectionCard
@@ -304,7 +419,7 @@ export function DashboardContent({ mindgestAppUrl }: DashboardContentProps) {
             <div className="flex flex-col justify-between h-full gap-4">
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="secondary">{currentLevelLabel}</Badge>
+                  <Badge variant="secondary">Nível {currentLevelLabel}</Badge>
                   {program && (
                     <Badge variant={program.certification_status === "approved" ? "default" : "outline"}>
                       {certificationLabels[program.certification_status] ?? program.certification_status}
@@ -312,26 +427,26 @@ export function DashboardContent({ mindgestAppUrl }: DashboardContentProps) {
                   )}
                 </div>
 
-                {kpis?.rank_info && (
+                {rank ? (
                   <div
                     data-tour="kpi-rank"
                     className="flex items-center justify-between rounded-md border bg-muted/30 px-3 py-2.5"
                   >
                     <div className="flex items-center gap-2">
                       <Icon name="Trophy" className="size-4 text-primary" />
-                      <span className="text-xs font-medium text-muted-foreground">Sua Posição</span>
+                      <span className="text-xs font-medium text-muted-foreground">A sua posição</span>
                     </div>
                     <span className="text-sm font-bold text-foreground">
-                      {kpis.rank_info.rank}º Lugar
+                      {rank}º lugar
                     </span>
                   </div>
-                )}
+                ) : null}
 
                 {program && (
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     <strong className="text-foreground">{program.active_clients}</strong> clientes ativos
                     {program.next_level
-                      ? ` · faltam ${program.clients_to_next_level} para ${levelLabels[program.next_level]}`
+                      ? ` · faltam ${program.clients_to_next_level} para ${PARTNER_LEVEL_LABELS[program.next_level]}`
                       : " · nível máximo alcançado"}
                   </p>
                 )}
@@ -351,159 +466,34 @@ export function DashboardContent({ mindgestAppUrl }: DashboardContentProps) {
         </div>
       </div>
 
-      {/* ── Row 4: Bottom Row (2/3 Link de Indicação + 1/3 Ações Rápidas — 1 card per cell) ── */}
-      <div className="grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <OverviewSectionCard
-            title="Link de Afiliado & Código Exclusivo"
-            icon="Link"
-            headerAction={
-              profile?.codigo_afiliado ? (
-                <Button variant="outline" size="sm" asChild className="gap-1.5 h-8 text-xs">
-                  <a
-                    href={`https://wa.me/?text=${encodeURIComponent(
-                      `Olá! Registe a sua empresa no software de faturação certificado Mindgest através deste link: ${referralLink}`,
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Icon name="Share2" className="size-3.5 text-muted-foreground" />
-                    <span>WhatsApp</span>
-                  </a>
-                </Button>
-              ) : undefined
-            }
-          >
-            <div className="space-y-3">
-              <p className="text-xs text-muted-foreground">
-                Partilhe o seu código ou link oficial para vincular novos clientes do Mindgest à sua conta.
-              </p>
+      {/* ── Ações rápidas ── */}
+      <PartnerQuickActions
+        actions={[
+          {
+            label: "Registar Novo Lead",
+            icon: "UserPlus",
+            variant: "default",
+            onClick: () => openModal("create-lead"),
+          },
+          {
+            label: "Pedir levantamento",
+            icon: "Wallet",
+            href: "/wallet",
+          },
+          {
+            label: "Simular Comissões",
+            icon: "Calculator",
+            href: "/simulador",
+          },
+          {
+            label: "Tabela de Planos & Comissões",
+            icon: "Layers",
+            href: "/services",
+          },
+        ]}
+      />
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div
-                  data-tour="referral-code"
-                  className="rounded-md border bg-muted/20 p-3 flex items-center justify-between gap-2"
-                >
-                  <div className="min-w-0">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      Código
-                    </span>
-                    <p className="text-sm font-mono font-bold text-primary truncate select-all">
-                      {profile?.codigo_afiliado || "..."}
-                    </p>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={!profile?.codigo_afiliado}
-                    onClick={() => {
-                      if (profile?.codigo_afiliado) {
-                        navigator.clipboard.writeText(profile.codigo_afiliado);
-                        toast.success("Código de afiliado copiado!");
-                      }
-                    }}
-                    className="h-8 px-2.5 shrink-0"
-                  >
-                    <Icon name="Copy" className="size-3.5" />
-                  </Button>
-                </div>
-
-                <div
-                  data-tour="referral-link"
-                  className="sm:col-span-2 rounded-md border bg-muted/20 p-3 flex items-center justify-between gap-2"
-                >
-                  <div className="min-w-0 flex-1">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      Link Oficial de Indicação
-                    </span>
-                    <p className="text-xs font-mono text-foreground/80 truncate select-all">
-                      {referralLink || `${mindgestBase}/auth/register?ref=...`}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <Button
-                      type="button"
-                      size="sm"
-                      disabled={!referralLink}
-                      onClick={() => {
-                        if (referralLink) {
-                          navigator.clipboard.writeText(referralLink);
-                          toast.success("Link de convite copiado!");
-                        }
-                      }}
-                      className="h-8 gap-1.5 text-xs"
-                    >
-                      <Icon name="Copy" className="size-3.5" />
-                      <span>Copiar</span>
-                    </Button>
-                    {referralLink && (
-                      <Button variant="outline" size="icon" asChild className="size-8" title="Testar link">
-                        <a href={referralLink} target="_blank" rel="noopener noreferrer">
-                          <Icon name="ExternalLink" className="size-3.5" />
-                        </a>
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div
-                data-tour="materials-banner"
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t text-xs"
-              >
-                <span className="text-muted-foreground">
-                  Precisa de banners e roteiros de vendas para divulgar o Mindgest?
-                </span>
-                <div className="flex items-center gap-2 shrink-0">
-                  <Button variant="outline" size="sm" asChild className="h-7 text-xs gap-1">
-                    <a href="/mindgest-materiais-parceiros.zip" download>
-                      <Icon name="Download" className="size-3" />
-                      <span>ZIP</span>
-                    </a>
-                  </Button>
-                  <Button variant="ghost" size="sm" asChild className="h-7 text-xs text-primary gap-1">
-                    <Link href="/materiais">
-                      <span>Ver Materiais</span>
-                      <Icon name="ArrowRight" className="size-3" />
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </OverviewSectionCard>
-        </div>
-
-        <div>
-          <PartnerQuickActions
-            actions={[
-              {
-                label: "Registar Novo Lead",
-                icon: "UserPlus",
-                variant: "default",
-                onClick: () => openModal("create-lead"),
-              },
-              {
-                label: "Solicitar Saque",
-                icon: "Wallet",
-                href: "/wallet",
-              },
-              {
-                label: "Simular Comissões",
-                icon: "Calculator",
-                href: "/simulador",
-              },
-              {
-                label: "Tabela de Planos & Comissões",
-                icon: "Layers",
-                href: "/services",
-              },
-            ]}
-          />
-        </div>
-      </div>
-
-      {/* ── Row 5: Levantamentos Recentes ── */}
+      {/* ── Levantamentos Recentes ── */}
       <OverviewSectionCard
         dataTour="recent-withdrawals"
         title="Levantamentos Recentes"

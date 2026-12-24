@@ -92,6 +92,30 @@ describe("MindgestEmailLayout & Email Templates", () => {
     });
   });
 
+  describe("Shared layout", () => {
+    it("escapes text written by partners and clients", () => {
+      const { html } = MindgestEmailLayout.renderCommissionEarned({
+        nomeCompleto: "A",
+        valorComissao: 1000,
+        clientNome: '<img src="x">',
+      });
+
+      expect(html).not.toContain('<img src="x">');
+      expect(html).toContain("&lt;img src=&quot;x&quot;&gt;");
+    });
+
+    it("uses the Mindgest header, with the last word of the title in purple", () => {
+      const { html } = MindgestEmailLayout.renderAffiliateApproved({
+        nomeCompleto: "A",
+        codigoAfiliado: "MWD-AO-1234",
+        email: "a@mindware.ao",
+      });
+
+      expect(html).toContain("/email/mindware-white.png");
+      expect(html).toContain('A sua conta foi <span style="color: #9956f6;">aprovada.</span>');
+    });
+  });
+
   describe("All 14 Email Models Execution", () => {
     it("successfully renders all 14 models without exceptions", () => {
       const models = [

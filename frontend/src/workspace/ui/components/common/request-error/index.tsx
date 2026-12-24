@@ -1,6 +1,5 @@
 import { Icon } from "../..";
 import { Button, Card, CardContent } from "../../ui";
-import Image from "next/image";
 
 type Props = {
   refetch: () => void;
@@ -11,13 +10,7 @@ export function RequestError({ refetch, message }: Props) {
   return (
     <Card className="p-8 mt-4">
       <CardContent className="space-y-6 flex flex-col items-center justify-center">
-        <Image
-          src="/error-req.svg"
-          alt="Error request"
-          width={250}
-          height={250}
-          priority
-        />
+        <Icon name="CloudOff" className="size-16 text-muted-foreground" />
         <h2 className="text-xl font-semibold text-foreground">
           {message
             ? message

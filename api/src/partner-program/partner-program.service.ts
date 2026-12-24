@@ -23,6 +23,7 @@ import { NotificationsService } from "../notifications/notifications.service";
 import { MailService } from "../mail/mail.service";
 
 const CUSTOM_MINIMUM = 14899.22;
+const PRO_PRICE = 19998.22;
 
 @Injectable()
 export class PartnerProgramService {
@@ -37,7 +38,7 @@ export class PartnerProgramService {
     const defaults = [
       { code: PartnerPlanCode.BASE, name: "BASE", description: "Plano BASE do Mindgest Partners Program", price: 5445.22, firstMonthlyPercent: 20, recurringMonthlyPercent: 15, annualFirstPercent: 20, annualRecurringPercent: 15, certifiedOnly: false },
       { code: PartnerPlanCode.SMART, name: "SMART", description: "Plano SMART do Mindgest Partners Program", price: 11998.22, firstMonthlyPercent: 20, recurringMonthlyPercent: 15, annualFirstPercent: 20, annualRecurringPercent: 15, certifiedOnly: false },
-      { code: PartnerPlanCode.PRO, name: "PRO", description: "Plano PRO do Mindgest Partners Program", price: 14899.22, firstMonthlyPercent: 20, recurringMonthlyPercent: 15, annualFirstPercent: 20, annualRecurringPercent: 15, minimumCustomPrice: CUSTOM_MINIMUM, mindwareMinimumNet: CUSTOM_MINIMUM, certifiedOnly: true },
+      { code: PartnerPlanCode.PRO, name: "PRO", description: "Plano PRO do Mindgest Partners Program", price: PRO_PRICE, firstMonthlyPercent: 20, recurringMonthlyPercent: 15, annualFirstPercent: 20, annualRecurringPercent: 15, minimumCustomPrice: CUSTOM_MINIMUM, mindwareMinimumNet: CUSTOM_MINIMUM, certifiedOnly: true },
     ];
     for (const item of defaults) {
       await this.prisma.partnerProgramPlan.upsert({
@@ -162,7 +163,7 @@ export class PartnerProgramService {
       return { subscription: duplicate, commission, duplicated: true };
     }
     const affiliateRecord = await this.prisma.affiliate.findUnique({ where: { codigoAfiliado: data.affiliate_code } });
-    if (!affiliateRecord) throw new NotFoundException("Afiliado nao encontrado");
+    if (!affiliateRecord) throw new NotFoundException("Afiliado não encontrado");
     const activeClients = await this.activeClients(affiliateRecord.id);
     const affiliate: any = { ...affiliateRecord, activeClients };
     const plan = await this.prisma.partnerProgramPlan.findFirst({ where: { code: data.plan_code, active: true } });
@@ -180,6 +181,9 @@ export class PartnerProgramService {
 
     const amount = Number(data.amount_paid);
     const paidAt = new Date(data.paid_at);
+    if (plan.code === PartnerPlanCode.PRO && !this.isCertified(affiliateRecord)) {
+      await this.notifyUncertifiedProSale(affiliateRecord, data);
+    }
     const commissionAmount = this.calculate(plan, affiliate, amount, period);
     const now = new Date();
     // A comissao fica imediatamente disponivel para levantamento assim que a
@@ -250,8 +254,8 @@ export class PartnerProgramService {
 
       await this.notifications.create({
         userId: affiliateRecord.userId,
-        title: "Nova Assinatura de Referido!",
-        message: `Seu cliente referido ${data.client_name} assinou o plano ${data.plan_code} (${getPeriodTranslation(data.billing_period)})! Comissão de Kz ${commissionAmount} já disponível para levantamento.`,
+        title: "Nova subscrição!",
+        message: `O seu cliente ${data.client_name} subscreveu o plano ${data.plan_code} (${getPeriodTranslation(data.billing_period)})! Comissão de Kz ${commissionAmount} já disponível para levantamento.`,
         type: "system",
         entity: "PartnerSubscription",
         entityId: subscription.id,
@@ -271,6 +275,30 @@ export class PartnerProgramService {
     }
 
     return { subscription, commission, duplicated: false };
+  }
+
+  // Sem isto o parceiro nunca sabe porque e que a venda PRO nao gerou comissao.
+  private async notifyUncertifiedProSale(affiliate: any, data: any) {
+    if (!affiliate.userId) return;
+    // entityId so aceita UUID, por isso o id do pagamento vai no proprio entity.
+    const entity = `PartnerProSaleRejected:${data.external_payment_id}`;
+    try {
+      // O webhook pode repetir o mesmo pagamento: avisa so uma vez.
+      const alreadyNotified = await this.prisma.notification.findFirst({
+        where: { userId: affiliate.userId, entity },
+        select: { id: true },
+      });
+      if (alreadyNotified) return;
+      await this.notifications.create({
+        userId: affiliate.userId,
+        title: "Venda PRO sem comissão",
+        message: `O cliente ${data.client_name} pagou o plano PRO, mas a sua conta ainda não tem a certificação comercial. Por isso, a venda não gerou comissão. Veja em Planos como pedir a certificação.`,
+        type: "system",
+        entity,
+      });
+    } catch {
+      // O aviso nunca deve mudar a resposta ao webhook.
+    }
   }
 
   async listSubscriptions(filter: SubscriptionFilterDto) {
@@ -303,7 +331,7 @@ export class PartnerProgramService {
 
   async updateSubscriptionStatus(id: string, statusValue: string, notes?: string) {
     const status = toSubscriptionStatus(statusValue);
-    if (!status) throw new BadRequestException("Estado invalido");
+    if (!status) throw new BadRequestException("Estado inválido");
     const subscription = await this.prisma.partnerSubscription.update({ where: { id }, data: { status, notes } });
     const blockingStatuses: PartnerSubscriptionStatus[] = [PartnerSubscriptionStatus.CANCELLED, PartnerSubscriptionStatus.PAYMENT_FAILED, PartnerSubscriptionStatus.SUSPENDED, PartnerSubscriptionStatus.REFUNDED, PartnerSubscriptionStatus.CHARGEBACK];
     if (blockingStatuses.includes(status)) {
@@ -380,14 +408,14 @@ export class PartnerProgramService {
 
   async approveCertification(affiliateId: string, adminId: string, notes?: string, force?: boolean) {
     const affiliate = await this.prisma.affiliate.findUnique({ where: { id: affiliateId } });
-    if (!affiliate) throw new NotFoundException("Afiliado nao encontrado");
+    if (!affiliate) throw new NotFoundException("Afiliado não encontrado");
     const refreshed = await this.refreshAffiliate(affiliate);
     if (
       !force &&
       refreshed.certificationStatus !== CertificationStatus.ELIGIBLE &&
       refreshed.certificationStatus !== CertificationStatus.APPROVED
     ) {
-      throw new BadRequestException("Afiliado ainda nao elegivel para certificacao");
+      throw new BadRequestException("Afiliado ainda não elegível para certificação");
     }
     const approved = await this.prisma.affiliate.update({
       where: { id: affiliateId },
@@ -403,7 +431,7 @@ export class PartnerProgramService {
       await this.notifications.create({
         userId: refreshed.userId,
         title: "Certificação Aprovada!",
-        message: "Parabéns! Sua certificação comercial foi aprovada. Você agora é um Parceiro Comercial Certificado Mindgest e pode receber benefícios premium!",
+        message: "Parabéns! A sua certificação comercial foi aprovada. Já é Parceiro Comercial Certificado Mindgest e pode receber benefícios premium!",
         type: "system",
         entity: "PartnerCertification",
         entityId: approved.id,
@@ -437,7 +465,7 @@ export class PartnerProgramService {
       await this.notifications.create({
         userId: affiliate.userId,
         title: "Certificação Recusada",
-        message: `Seu pedido de certificação comercial foi recusado pelo administrador. Observações: ${notes || "Nenhuma observação."}`,
+        message: `O seu pedido de certificação comercial foi recusado pelo administrador. Observações: ${notes || "Nenhuma observação."}`,
         type: "system",
         entity: "PartnerCertification",
         entityId: rejected.id,
@@ -447,8 +475,7 @@ export class PartnerProgramService {
     return affiliateDto(rejected);
   }
 
-  async ranking(filter: RankingFilterDto) {
-    const limit = Math.min(100, Math.max(1, Number(filter.limit || 10)));
+  private async rankedAffiliates() {
     const affiliates = await this.prisma.affiliate.findMany({
       where: { status: AffiliateStatus.ACTIVE },
       include: { subscriptions: { where: { status: PartnerSubscriptionStatus.ACTIVE } } },
@@ -457,6 +484,7 @@ export class PartnerProgramService {
       .map((affiliate) => {
         const activeClients = new Set(affiliate.subscriptions.map((sub) => sub.clientIdentifier)).size;
         return {
+          id: affiliate.id,
           name: affiliate.nomeCompleto,
           total_earned: Number(affiliate.totalEarned || 0),
           conversions: activeClients,
@@ -464,15 +492,22 @@ export class PartnerProgramService {
           partner_level: String(affiliate.partnerLevel).toLowerCase(),
         };
       })
-      .sort((a, b) => b.active_clients - a.active_clients || b.total_earned - a.total_earned)
-      .slice(0, limit);
+      .sort((a, b) => b.active_clients - a.active_clients || b.total_earned - a.total_earned);
+  }
+
+  async ranking(filter: RankingFilterDto) {
+    const limit = Math.min(100, Math.max(1, Number(filter.limit || 10)));
+    // O id e interno: esta lista tambem e servida num endpoint publico.
+    return (await this.rankedAffiliates()).slice(0, limit).map(({ id: _id, ...item }) => item);
   }
 
   async rankInfo(affiliateId: string) {
-    const ranking = await this.ranking({ limit: 100 });
+    const ranking = await this.rankedAffiliates();
     const affiliate = await this.prisma.affiliate.findUnique({ where: { id: affiliateId } });
-    const index = ranking.findIndex((item) => item.name === affiliate?.nomeCompleto);
-    return { rank: index >= 0 ? index + 1 : null, total_earned: Number(affiliate?.totalEarned || 0), active_clients: index >= 0 ? ranking[index].active_clients : 0, distance_to_next: index > 0 ? Math.max(0, ranking[index - 1].active_clients - ranking[index].active_clients) : 0 };
+    const index = ranking.findIndex((item) => item.id === affiliateId);
+    // Sem clientes ativos ainda nao ha posicao para mostrar.
+    const hasPosition = index >= 0 && ranking[index].active_clients > 0;
+    return { rank: hasPosition ? index + 1 : null, total_earned: Number(affiliate?.totalEarned || 0), active_clients: index >= 0 ? ranking[index].active_clients : 0, distance_to_next: index > 0 ? Math.max(0, ranking[index - 1].active_clients - ranking[index].active_clients) : 0 };
   }
 
   async reconcileCommissions() {

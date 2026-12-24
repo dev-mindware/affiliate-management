@@ -41,8 +41,12 @@ export async function loginAction(data: any) {
     };
   } catch (error: any) {
     console.error("Login Error:", error.response?.data || error.message);
+    const apiMessage = error.response?.data?.message;
+    if (typeof apiMessage === "string" && /^conta pendente/i.test(apiMessage)) {
+      return { pendingApproval: true };
+    }
     const message =
-      error.response?.data?.message ||
+      apiMessage ||
       error.response?.data?.detail ||
       "Erro ao realizar login. Verifique as suas credenciais.";
     return { error: message };

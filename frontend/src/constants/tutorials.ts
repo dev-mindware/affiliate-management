@@ -22,14 +22,14 @@ export const TUTORIAL_CATEGORIES: { id: TutorialCategory; label: string }[] = [
   { id: "todos", label: "Todos" },
   { id: "inicio", label: "Primeiros Passos" },
   { id: "comercial", label: "Leads & Clientes" },
-  { id: "financeiro", label: "Comissões & Saques" },
+  { id: "financeiro", label: "Comissões & Levantamentos" },
   { id: "recursos", label: "Planos & Materiais" },
 ];
 
 export const TUTORIAL_VIDEOS: TutorialVideo[] = [
   {
     id: "ep-01",
-    title: "01 — Acesso, Cadastro de Parceiro e Recuperação de Palavra-Passe",
+    title: "01 — Acesso, Registo de Parceiro e Recuperação de Palavra-Passe",
     description:
       "Como aceder ao portal, preencher o registo de parceiro passo a passo, definir a palavra-passe e recuperar a conta por e-mail.",
     youtubeId: "PBsDI4pVXHA",
@@ -53,7 +53,7 @@ export const TUTORIAL_VIDEOS: TutorialVideo[] = [
   },
   {
     id: "ep-04",
-    title: "04 — Comissões, Carteira Financeira e Solicitação de Saque",
+    title: "04 — Comissões, Carteira Financeira e Pedido de Levantamento",
     description:
       "Análise de comissões geradas, consulta de saldo disponível e pendente na carteira e pedido de levantamento por IBAN.",
     youtubeId: "x5BFyBHaau8",

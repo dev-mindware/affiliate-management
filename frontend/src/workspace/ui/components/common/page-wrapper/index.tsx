@@ -77,6 +77,7 @@ export function PageWrapper({
             size="sm"
             className="flex sm:hidden items-center gap-1.5 h-8 border-dashed hover:border-primary/50 hover:bg-primary/5 hover:text-primary transition-all duration-300"
             onClick={() => router.push("/simulador")}
+            aria-label="Simulador de comissões"
           >
             <Icon name="Calculator" className="size-4 text-primary" />
           </Button>

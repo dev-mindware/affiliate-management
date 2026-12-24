@@ -22,12 +22,12 @@ const walletPoints = [
   {
     dot: "bg-amber-500",
     label: "Saldo Pendente:",
-    text: "As comissões ficam retidas por 15 dias após o pagamento do cliente (período de carência e garantia).",
+    text: "Comissões de serviços que ainda aguardam aprovação da equipa Mindware.",
   },
   {
     dot: "bg-emerald-500",
     label: "Saldo Disponível:",
-    text: "Após os 15 dias, o valor transita automaticamente para disponível, pronto para transferência.",
+    text: "As comissões das subscrições Mindgest ficam disponíveis assim que o pagamento do cliente é confirmado. Se o pagamento for cancelado ou reembolsado, a comissão é retirada.",
   },
   {
     dot: "bg-primary",

@@ -16,7 +16,6 @@ import {
 } from "@workspace/ui";
 import { Commission, CommissionStatus } from "@workspace/types/affiliate";
 import { formatCurrency, formatDate } from "@workspace/utils";
-import { useModalStore } from "@workspace/hooks";
 import { MobileCard } from "@/components/shared/mobile-card";
 import { PartnerFilterBar } from "@/components/shared/partner-filter-bar";
 
@@ -33,7 +32,6 @@ export function CommissionList() {
   const router = useRouter();
 
   const { data, isLoading, isError, refetch } = useCommissions({ status });
-  const { openModal } = useModalStore();
 
   const filteredData = useMemo(() => {
     const items = data || [];
@@ -80,7 +78,7 @@ export function CommissionList() {
             {
               label: "Ver Detalhes",
               icon: "Info",
-              onClick: (row) => openModal("view-commission-details", row),
+              onClick: (row) => router.push(`/commissions/${row.id}`),
             },
           ]}
         />
