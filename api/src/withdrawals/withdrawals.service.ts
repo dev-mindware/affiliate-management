@@ -114,8 +114,8 @@ export class WithdrawalsService {
     if (affiliate?.userId) {
       await this.notifications.create({
         userId: affiliate.userId,
-        title: "Saque Aprovado!",
-        message: `Seu pedido de saque no valor de Kz ${withdrawal.valor} foi processado e aprovado com sucesso!`,
+        title: "Levantamento aprovado!",
+        message: `O seu pedido de levantamento no valor de Kz ${withdrawal.valor} foi processado e aprovado com sucesso!`,
         type: "withdrawal",
         entity: "WithdrawalRequest",
         entityId: updated.id,
@@ -147,8 +147,8 @@ export class WithdrawalsService {
     if (affiliate?.userId) {
       await this.notifications.create({
         userId: affiliate.userId,
-        title: "Saque Rejeitado",
-        message: `Seu pedido de saque no valor de Kz ${withdrawal.valor} foi rejeitado pelo administrador. Motivo: ${notes || "Nenhuma justificativa fornecida."}. O valor foi retornado ao seu saldo disponível.`,
+        title: "Levantamento rejeitado",
+        message: `O seu pedido de levantamento no valor de Kz ${withdrawal.valor} foi rejeitado pelo administrador. Motivo: ${notes || "Nenhuma justificativa fornecida."}. O valor foi retornado ao seu saldo disponível.`,
         type: "withdrawal",
         entity: "WithdrawalRequest",
         entityId: updated.id,

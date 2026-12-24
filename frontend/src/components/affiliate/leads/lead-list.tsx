@@ -19,7 +19,6 @@ import { formatDate } from "@workspace/utils";
 import { useModalStore } from "@workspace/hooks";
 import { MobileCard } from "@/components/shared/mobile-card";
 import { PartnerFilterBar } from "@/components/shared/partner-filter-bar";
-import { LeadFormModal } from "./lead-form-modal";
 
 export function LeadList() {
   const [searchParam, setSearchParam] = useQueryState(
@@ -102,7 +101,7 @@ export function LeadList() {
         onStatusChange={(val) => setStatusParam(val || null)}
         statusOptions={[
           { label: "Novo", value: LeadStatus.NEW },
-          { label: "Contatado", value: LeadStatus.CONTACTED },
+          { label: "Contactado", value: LeadStatus.CONTACTED },
           { label: "Convertido", value: LeadStatus.CONVERTED },
           { label: "Perdido", value: LeadStatus.LOST },
         ]}
@@ -149,7 +148,6 @@ export function LeadList() {
         />
       </div>
 
-      <LeadFormModal />
     </div>
   );
 }

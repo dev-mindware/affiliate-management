@@ -13,11 +13,6 @@ import {
 import {
   Button,
   Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Field,
   FieldLabel,
   FieldContent,
@@ -35,20 +30,12 @@ import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@workspace/utils";
 import { profileService } from "@/services/profile-service";
+import { ANGOLAN_BANKS } from "@/constants/banks";
 import { ibanSchema } from "@/schemas/register";
 import {
   ONBOARDING_TOURS,
   OnboardingTourId,
 } from "@/constants/onboarding-tours";
-
-const BANK_OPTIONS = [
-  { label: "BAI — Banco Angolano de Investimentos", value: "BAI", prefix: "AO06.0040." },
-  { label: "BFA — Banco de Fomento Angola", value: "BFA", prefix: "AO06.0006." },
-  { label: "BIC — Banco BIC", value: "BIC", prefix: "AO06.0051." },
-  { label: "ATLANTICO — Banco Millennium Atlântico", value: "ATLANTICO", prefix: "AO06.0055." },
-  { label: "BCI — Banco de Comércio e Indústria", value: "BCI", prefix: "AO06.0005." },
-  { label: "SOL — Banco Sol", value: "SOL", prefix: "AO06.0044." },
-];
 
 type SectionKey = "profile" | "appearance" | "tours";
 
@@ -78,7 +65,7 @@ const AVAILABLE_TOURS_LIST: {
     id: "wallet",
     title: "Carteira & Levantamentos",
     stepCount: ONBOARDING_TOURS.wallet.steps.length,
-    description: "Gestão do saldo disponível, retenção de 7 dias, limite mínimo de 5.000 Kz e conformidade AGT.",
+    description: "Gestão do saldo disponível, limite mínimo de 5.000 Kz e conformidade AGT.",
     href: "/wallet",
     icon: "Wallet",
   },
@@ -94,7 +81,7 @@ const AVAILABLE_TOURS_LIST: {
     id: "clientes",
     title: "Gestão de Clientes",
     stepCount: ONBOARDING_TOURS.clientes.steps.length,
-    description: "Acompanhamento do status de subscrição, ciclo de faturação e política anti-churn de 7 dias.",
+    description: "Acompanhamento do estado da subscrição, ciclo de faturação e apoio à renovação.",
     href: "/clientes",
     icon: "Users",
   },
@@ -174,20 +161,20 @@ export function SettingsContent() {
 
   const handleChangePassword = async () => {
     if (passwordForm.newPassword.trim().length < 6) {
-      toast.error("A nova senha deve ter pelo menos 6 caracteres.");
+      toast.error("A nova palavra-passe deve ter pelo menos 6 caracteres.");
       return;
     }
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      toast.error("As senhas não coincidem.");
+      toast.error("As palavras-passe não coincidem.");
       return;
     }
     setIsChangingPassword(true);
     try {
       await profileService.changePassword(passwordForm.newPassword);
       setPasswordForm({ newPassword: "", confirmPassword: "" });
-      toast.success("Senha alterada com sucesso!");
+      toast.success("Palavra-passe alterada com sucesso!");
     } catch (error: any) {
-      toast.error(error?.response?.data?.detail || error?.response?.data?.message || "Erro ao alterar senha.");
+      toast.error(error?.response?.data?.detail || error?.response?.data?.message || "Erro ao alterar a palavra-passe.");
     } finally {
       setIsChangingPassword(false);
     }
@@ -282,7 +269,7 @@ export function SettingsContent() {
             <div className="space-y-5 animate-in fade-in duration-300">
               <header className="border-b pb-4">
                 <h2 className="text-xl font-bold tracking-tight">Meu Perfil</h2>
-                <p className="mt-1 text-sm text-muted-foreground">Faça a gestão das suas informações pessoais e de contato.</p>
+                <p className="mt-1 text-sm text-muted-foreground">Faça a gestão das suas informações pessoais e de contacto.</p>
               </header>
 
               {/* Avatar section */}
@@ -310,7 +297,7 @@ export function SettingsContent() {
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h3 className="text-base font-semibold">Informação Pessoal</h3>
-                    <p className="text-sm text-muted-foreground">Atualize seu nome e dados de contato.</p>
+                    <p className="text-sm text-muted-foreground">Atualize o seu nome e dados de contacto.</p>
                   </div>
                   <Button
                     type="button"
@@ -319,7 +306,7 @@ export function SettingsContent() {
                     className="w-full sm:w-auto"
                   >
                     <Icon name="Save" className="h-4 w-4 mr-2" />
-                    Salvar Alterações
+                    Guardar alterações
                   </Button>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -356,30 +343,18 @@ export function SettingsContent() {
                   <Field>
                     <FieldLabel htmlFor="settings-bank">Banco</FieldLabel>
                     <FieldContent>
-                      <Select
-                        value={formData.banco || "NONE"}
-                        onValueChange={(val) => {
-                          const bank = val === "NONE" ? "" : val;
-                          const preset = BANK_OPTIONS.find((b) => b.value === bank);
-                          setFormData((prev) => ({
-                            ...prev,
-                            banco: bank,
-                            conta_bancaria: !prev.conta_bancaria && preset ? preset.prefix : prev.conta_bancaria,
-                          }));
-                        }}
-                      >
-                        <SelectTrigger id="settings-bank" className="w-full">
-                          <SelectValue placeholder="Seleccionar banco" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="NONE">Seleccionar banco</SelectItem>
-                          {BANK_OPTIONS.map((b) => (
-                            <SelectItem key={b.value} value={b.value}>
-                              {b.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <Input
+                        id="settings-bank"
+                        list="settings-banks"
+                        placeholder="Ex: BAI, BFA, etc."
+                        value={formData.banco}
+                        onChange={(e) => setFormData({ ...formData, banco: e.target.value })}
+                      />
+                      <datalist id="settings-banks">
+                        {ANGOLAN_BANKS.map((name) => (
+                          <option key={name} value={name} />
+                        ))}
+                      </datalist>
                     </FieldContent>
                   </Field>
                   <Field>
@@ -428,7 +403,7 @@ export function SettingsContent() {
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h3 className="text-base font-semibold">Segurança</h3>
-                    <p className="text-sm text-muted-foreground">Alterar sua senha de acesso.</p>
+                    <p className="text-sm text-muted-foreground">Altere a sua palavra-passe de acesso.</p>
                   </div>
                   <Button
                     variant="outline"
@@ -437,12 +412,12 @@ export function SettingsContent() {
                     loading={isChangingPassword}
                     className="w-full sm:w-auto"
                   >
-                    Alterar Senha
+                    Alterar palavra-passe
                   </Button>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field>
-                    <FieldLabel htmlFor="settings-new-password">Nova Senha</FieldLabel>
+                    <FieldLabel htmlFor="settings-new-password">Nova palavra-passe</FieldLabel>
                     <FieldContent>
                       <Input
                         id="settings-new-password"
@@ -454,7 +429,7 @@ export function SettingsContent() {
                     </FieldContent>
                   </Field>
                   <Field>
-                    <FieldLabel htmlFor="settings-confirm-password">Confirmar Nova Senha</FieldLabel>
+                    <FieldLabel htmlFor="settings-confirm-password">Confirmar Nova palavra-passe</FieldLabel>
                     <FieldContent>
                       <Input
                         id="settings-confirm-password"
@@ -607,7 +582,7 @@ export function SettingsContent() {
                               <div>
                                 <h4 className="text-sm font-semibold">{tourItem.title}</h4>
                                 <span className="text-xs text-muted-foreground">
-                                  {tourItem.stepCount} passos detalhados
+                                  {tourItem.stepCount} passos
                                 </span>
                               </div>
                             </div>

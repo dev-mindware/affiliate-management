@@ -14,7 +14,8 @@ type Props = React.ComponentProps<typeof BasePageWrapper> & {
 
 export function PageWrapper({
   tourId,
-  autoStartTour = true,
+  // Só o guia do painel abre sozinho. Os outros abrem pelo botão "Ver guia".
+  autoStartTour = tourId === "dashboard",
   rightHeaderActions,
   ...props
 }: Props) {

@@ -47,7 +47,7 @@ export function MindgestFormExplainer() {
             <div className="relative mt-2 overflow-hidden rounded-xl bg-black">
               <Image
                 src="/Mindgest Register Form.png"
-                alt="Formulário de Cadastro do Mindgest"
+                alt="Formulário de registo do Mindgest"
                 width={500}
                 height={650}
                 className="w-full h-auto object-contain rounded-lg"
@@ -158,7 +158,7 @@ export function MindgestFormExplainer() {
                 Vinculação Perpétua na Sua Carteira
               </p>
               <p className="text-muted-foreground">
-                Assim que o cliente conclui o cadastro e paga a primeira mensalidade ou anuidade, a empresa fica permanentemente vinculada ao seu ID de parceiro. Você recebe <strong>20% de imediato</strong> e de <strong>15% a 38% em todas as renovações futuras</strong>.
+                Assim que o cliente conclui o registo e paga a primeira mensalidade ou anuidade, a empresa fica permanentemente vinculada ao seu ID de parceiro. Você recebe <strong>20% de imediato</strong> e de <strong>15% a 38% em todas as renovações futuras</strong>.
               </p>
             </div>
           </div>

@@ -183,6 +183,24 @@ export class MailService {
   }
 
   /**
+   * Aviso aos administradores sobre um novo lead de parceiro
+   */
+  async sendNewLeadToAdmins(affiliate: any, lead: any): Promise<void> {
+    const recipients = (process.env.ADMIN_NOTIFICATION_EMAILS || "")
+      .split(",")
+      .map((email) => email.trim())
+      .filter(Boolean);
+
+    if (recipients.length === 0) {
+      this.logger.warn("ADMIN_NOTIFICATION_EMAILS não configurado. Email de novo lead ignorado.");
+      return;
+    }
+
+    const { subject, html } = MindgestEmailLayout.renderNewLeadAdmin({ affiliate, lead });
+    await this.send({ to: recipients, subject, html });
+  }
+
+  /**
    * 7. Confirmação de Levantamento Aprovado para o Afiliado
    */
   async sendWithdrawalApproved(affiliate: any, withdrawal: any, attachment?: MailAttachment): Promise<void> {

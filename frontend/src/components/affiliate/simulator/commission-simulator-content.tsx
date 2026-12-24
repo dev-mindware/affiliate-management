@@ -13,13 +13,10 @@ import {
   SelectValue,
   SelectContent,
   SelectItem,
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
   Icon,
 } from "@workspace/ui";
 import { formatCurrency } from "@workspace/utils";
+import { FIRST_PAYMENT_PERCENT } from "@/constants/partner-levels";
 import { useCommissionSimulator } from "@/hooks/affiliate";
 
 interface CommissionSimulatorContentProps {
@@ -36,18 +33,10 @@ export function CommissionSimulatorContent({
     setClientsInput,
     selectedPrice,
     setSelectedPrice,
-    churnInput,
-    setChurnInput,
-    antiquityInput,
-    setAntiquityInput,
     arpu,
     currentLvl,
     baseRate,
     levelBonus,
-    retentionModifier,
-    retentionLabel,
-    rampUpBonus,
-    rampUpLabel,
     effectiveRate,
     monthlyCommission,
     annualCommission,
@@ -112,7 +101,7 @@ export function CommissionSimulatorContent({
                   <>
                     <SelectItem value="5445.22">BASE - 5.445,22 Kz</SelectItem>
                     <SelectItem value="11998.22">SMART - 11.998,22 Kz</SelectItem>
-                    <SelectItem value="14899.22">PRO - 14.899,22 Kz</SelectItem>
+                    <SelectItem value="19998.22">PRO - 19.998,22 Kz</SelectItem>
                   </>
                 )}
               </SelectContent>
@@ -120,87 +109,6 @@ export function CommissionSimulatorContent({
             <p className="text-[10px] text-muted-foreground mt-1">
               Preço associado que define a receita base por cliente:{" "}
               {formatCurrency(arpu)}
-            </p>
-          </FieldContent>
-        </Field>
-
-        <Field data-tour="sim-churn-field">
-          <div className="flex items-center gap-1.5 mb-1.5">
-            <FieldLabel htmlFor="sim-churn" className="mb-0">
-              Taxa de Churn Anual (%)
-            </FieldLabel>
-            <TooltipProvider delayDuration={150}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    className="inline-flex size-4 items-center justify-center rounded-full text-muted-foreground hover:text-foreground transition-colors cursor-help"
-                    aria-label="O que é a Taxa de Churn?"
-                  >
-                    <Icon name="Info" className="size-3.5" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent
-                  side="top"
-                  align="start"
-                  className="max-w-xs space-y-1.5 p-3 text-xs leading-relaxed bg-popover text-popover-foreground border border-border shadow-md"
-                >
-                  <p className="font-bold text-foreground flex items-center gap-1.5">
-                    <Icon name="Info" className="size-3.5 text-primary" />
-                    O que é a Taxa de Churn?
-                  </p>
-                  <p className="text-muted-foreground">
-                    A taxa de churn (taxa de cancelamento) mede a percentagem de
-                    clientes que cancelam ou deixam de renovar a subscrição do
-                    Mindgest num período de 12 meses.
-                  </p>
-                  <div className="pt-1 border-t border-border/60 text-[11px] space-y-1">
-                    <p className="text-emerald-600 dark:text-emerald-400 font-medium">
-                      • Churn &lt; 2%: Retenção de excelência (+2% bónus)
-                    </p>
-                    <p className="text-emerald-600 dark:text-emerald-400 font-medium">
-                      • Churn &lt; 5%: Boa retenção (+1% bónus)
-                    </p>
-                    <p className="text-muted-foreground">
-                      • Churn 5%–15%: Sem modificador
-                    </p>
-                    <p className="text-destructive font-medium">
-                      • Churn &gt; 15%: Bónus de nível suspenso
-                    </p>
-                  </div>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
-          <FieldContent>
-            <Input
-              id="sim-churn"
-              type="number"
-              min="0"
-              max="100"
-              value={churnInput}
-              onChange={(e) => setChurnInput(e.target.value)}
-              placeholder="Ex: 3"
-            />
-            <p className="text-[10px] text-muted-foreground mt-1">
-              Percentagem de cancelamentos nos últimos 12 meses na sua carteira.
-            </p>
-          </FieldContent>
-        </Field>
-
-        <Field>
-          <FieldLabel htmlFor="sim-antiquity">Antiguidade Média (Meses)</FieldLabel>
-          <FieldContent>
-            <Input
-              id="sim-antiquity"
-              type="number"
-              min="0"
-              value={antiquityInput}
-              onChange={(e) => setAntiquityInput(e.target.value)}
-              placeholder="Ex: 10"
-            />
-            <p className="text-[10px] text-muted-foreground mt-1">
-              Tempo médio de fidelização dos clientes na plataforma.
             </p>
           </FieldContent>
         </Field>
@@ -224,37 +132,20 @@ export function CommissionSimulatorContent({
             <Badge className={currentLvl.color}>{currentLvl.name}</Badge>
           </div>
           <div className="flex items-baseline justify-between">
-            <span className="text-xs text-muted-foreground">Taxa Efetiva:</span>
+            <span className="text-xs text-muted-foreground">Comissão recorrente:</span>
             <span className="text-lg font-semibold text-primary">
               {effectiveRate}%
             </span>
           </div>
           <div className="text-[10px] text-muted-foreground space-y-1 pt-1 border-t border-border/60">
             <div className="flex justify-between">
-              <span>Comissão Base do Nível:</span>
+              <span>Comissão base:</span>
               <span>{baseRate}%</span>
             </div>
             <div className="flex justify-between">
-              <span>Bónus do Nível:</span>
+              <span>Bónus do nível:</span>
               <span>+{levelBonus}%</span>
             </div>
-            {retentionModifier !== 0 && (
-              <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
-                <span>Modificador Retenção:</span>
-                <span>
-                  {retentionModifier > 0
-                    ? `+${retentionModifier}`
-                    : retentionModifier}
-                  %
-                </span>
-              </div>
-            )}
-            {rampUpBonus > 0 && (
-              <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
-                <span>Bónus Ramp-Up:</span>
-                <span>+{rampUpBonus}%</span>
-              </div>
-            )}
           </div>
         </div>
 
@@ -278,21 +169,10 @@ export function CommissionSimulatorContent({
           </div>
         </div>
 
-        {/* Modificadores info */}
-        <div className="text-xs space-y-1.5 p-3 rounded-xl border border-border/80 bg-card">
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Status Qualidade (Churn):</span>
-            <span className="font-semibold text-foreground text-right max-w-[55%]">
-              {retentionLabel}
-            </span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Ramp-Up (Antiguidade):</span>
-            <span className="font-semibold text-foreground text-right max-w-[55%]">
-              {rampUpLabel}
-            </span>
-          </div>
-        </div>
+        <p className="text-xs text-muted-foreground">
+          Estimativa das renovações. No primeiro pagamento de cada cliente recebe{" "}
+          {FIRST_PAYMENT_PERCENT}%, em qualquer nível.
+        </p>
 
         {/* Próximo Nível Progress */}
         {nextLvl ? (

@@ -14,6 +14,7 @@ import {
 import { MobileCard } from "@/components/shared/mobile-card";
 import { OverviewSectionCard } from "../dashboard/widgets";
 import { formatCurrency } from "@workspace/utils";
+import { PARTNER_LEVEL_LABELS } from "@/constants/partner-levels";
 
 interface RankingEntry {
     id: string;
@@ -79,7 +80,7 @@ export function AffiliateRanking() {
         },
         {
             key: "active_clients",
-            header: "Clientes Activos",
+            header: "Clientes Ativos",
             render: (_, item) => (
                 <div className="text-sm font-medium text-foreground">
                     {item.active_clients}
@@ -97,17 +98,10 @@ export function AffiliateRanking() {
                     platinum: "bg-primary/15 text-primary border-primary/30",
                     elite: "bg-primary text-primary-foreground border-transparent",
                 };
-                const levelNames: Record<string, string> = {
-                    none: "Sem nível",
-                    silver: "Silver",
-                    gold: "Gold",
-                    platinum: "Platinum",
-                    elite: "Elite",
-                };
                 const style = levelStyles[item.partner_level] ?? "bg-muted text-muted-foreground border-transparent";
                 return (
                     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold border ${style}`}>
-                        {levelNames[item.partner_level] ?? item.partner_level}
+                        {PARTNER_LEVEL_LABELS[item.partner_level] ?? item.partner_level}
                     </span>
                 );
             },
@@ -171,22 +165,22 @@ export function AffiliateRanking() {
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
                     <div className="p-3.5 rounded-xl border bg-card space-y-1">
-                        <p className="font-bold text-foreground">Silver Partner</p>
+                        <p className="font-bold text-foreground">Prata</p>
                         <p className="text-muted-foreground text-[11px]">15 Clientes Ativos</p>
                         <p className="text-primary font-bold mt-1">+5% Bónus Recorrente</p>
                     </div>
                     <div className="p-3.5 rounded-xl border bg-card space-y-1">
-                        <p className="font-bold text-foreground">Gold Partner</p>
+                        <p className="font-bold text-foreground">Ouro</p>
                         <p className="text-muted-foreground text-[11px]">40 Clientes Ativos</p>
-                        <p className="text-primary font-bold mt-1">+10% Bónus Recorrente</p>
+                        <p className="text-primary font-bold mt-1">+12% Bónus Recorrente</p>
                     </div>
                     <div className="p-3.5 rounded-xl border bg-card space-y-1">
-                        <p className="font-bold text-foreground">Platinum Partner</p>
+                        <p className="font-bold text-foreground">Platina</p>
                         <p className="text-muted-foreground text-[11px]">100 Clientes Ativos</p>
-                        <p className="text-primary font-bold mt-1">+17% Bónus Recorrente</p>
+                        <p className="text-primary font-bold mt-1">+18% Bónus Recorrente</p>
                     </div>
                     <div className="p-3.5 rounded-xl border bg-card space-y-1">
-                        <p className="font-bold text-foreground">Elite Partner</p>
+                        <p className="font-bold text-foreground">Elite</p>
                         <p className="text-muted-foreground text-[11px]">250 Clientes Ativos</p>
                         <p className="text-primary font-bold mt-1">+23% Bónus Recorrente</p>
                     </div>
@@ -208,12 +202,12 @@ export function AffiliateRanking() {
                                 subtitle={formatCurrency(item.total_earned)}
                                 icon="Trophy"
                                 badge={
-                                    <Badge variant={item.rank <= 3 ? "default" : "secondary"} className="text-[10px]">
-                                        {item.partner_level.toUpperCase()}
+                                    <Badge variant="secondary" className="text-[10px]">
+                                        {PARTNER_LEVEL_LABELS[item.partner_level] ?? item.partner_level}
                                     </Badge>
                                 }
                                 fields={[
-                                    { label: "Clientes Activos", value: item.active_clients },
+                                    { label: "Clientes Ativos", value: item.active_clients },
                                     { label: "Conversões", value: item.conversions },
                                 ]}
                             />
@@ -241,7 +235,7 @@ export function AffiliateRanking() {
                     <div className="space-y-1">
                         <h4 className="text-sm font-bold text-foreground">Certificação Mindgest PRO</h4>
                         <p className="text-xs text-muted-foreground leading-relaxed">
-                            Parceiros a partir do nível Silver podem solicitar a certificação comercial oficial para receber licença Mindgest PRO e leads corporativas da Mindware.
+                            Parceiros a partir do nível Prata podem solicitar a certificação comercial oficial para receber licença Mindgest PRO e leads corporativas da Mindware.
                         </p>
                     </div>
                 </div>

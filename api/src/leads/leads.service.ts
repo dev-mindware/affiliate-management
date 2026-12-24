@@ -6,7 +6,15 @@ import { dateRange, normalizePagination, orderBy, paginated } from "../common/fi
 import { leadDto } from "../common/serializers";
 import { PrismaService } from "../prisma/prisma.service";
 import { LeadFilterDto } from "./dto/lead-filter.dto";
+import { MailService } from "../mail/mail.service";
 import { NotificationsService } from "../notifications/notifications.service";
+
+const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
+  [LeadStatus.NEW]: "Novo",
+  [LeadStatus.CONTACTED]: "Contactado",
+  [LeadStatus.CONVERTED]: "Convertido",
+  [LeadStatus.LOST]: "Perdido",
+};
 
 @Injectable()
 export class LeadsService {
@@ -14,6 +22,7 @@ export class LeadsService {
     private prisma: PrismaService,
     private commissions: CommissionsService,
     private notifications: NotificationsService,
+    private mail: MailService,
   ) {}
 
   async list(filter: LeadFilterDto) {
@@ -53,11 +62,15 @@ export class LeadsService {
       include: { affiliate: true },
     });
 
+    this.mail
+      .sendNewLeadToAdmins(lead.affiliate, lead)
+      .catch(() => {});
+
     if (lead.affiliate?.userId) {
       await this.notifications.create({
         userId: lead.affiliate.userId,
-        title: "Novo Lead Cadastrado",
-        message: `Seu lead para o cliente ${lead.clientNome} foi registrado com sucesso.`,
+        title: "Novo lead registado",
+        message: `O seu lead do cliente ${lead.clientNome} foi registado com sucesso.`,
         type: "lead",
         entity: "LeadNotification",
         entityId: lead.id,
@@ -74,8 +87,8 @@ export class LeadsService {
     if (lead.affiliate?.userId) {
       await this.notifications.create({
         userId: lead.affiliate.userId,
-        title: `Lead Atualizado: ${lead.clientNome}`,
-        message: `O status do seu lead foi atualizado para ${statusValue.toUpperCase()}.`,
+        title: `Lead atualizado: ${lead.clientNome}`,
+        message: `O estado do seu lead passou para ${LEAD_STATUS_LABELS[status]}.`,
         type: "lead",
         entity: "LeadNotification",
         entityId: lead.id,

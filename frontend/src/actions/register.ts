@@ -8,8 +8,6 @@ export async function registerAction(data: any) {
       email: data.email,
       password: data.password,
       telefone: data.telefone || undefined,
-      conta_bancaria: data.conta_bancaria || undefined,
-      banco: data.banco || undefined,
     });
 
     return { success: true };
@@ -18,7 +16,7 @@ export async function registerAction(data: any) {
     const message =
       error.response?.data?.message ||
       error.response?.data?.detail ||
-      "Erro ao realizar cadastro. Tente novamente.";
+      "Não foi possível criar a conta. Tente novamente.";
     return { error: message };
   }
 }

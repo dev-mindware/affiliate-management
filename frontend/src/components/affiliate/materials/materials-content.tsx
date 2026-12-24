@@ -4,15 +4,20 @@ import { useState } from "react";
 import { toast } from "sonner";
 import {
   MARKETING_ASSETS,
+  REFERRAL_LINK_PLACEHOLDER,
   MarketingAsset,
 } from "@/constants/marketing-materials";
+import { buildReferralLink } from "@/lib/referral";
+import { useProfile } from "@/hooks/affiliate";
 import { MaterialsHeaderBanner } from "./materials-header-banner";
 import { AssetCard } from "./asset-card";
 import { AssetLightboxModal } from "./asset-lightbox-modal";
 import { SalesCopiesSection } from "./sales-copies-section";
 import { MarketingTipsCard } from "./marketing-tips-card";
 
-export function MaterialsContent() {
+export function MaterialsContent({ mindgestAppUrl }: { mindgestAppUrl: string }) {
+  const { data: profile } = useProfile();
+  const referralLink = buildReferralLink(mindgestAppUrl, profile?.codigo_afiliado);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [activePreview, setActivePreview] = useState<MarketingAsset | null>(null);
 
@@ -22,8 +27,14 @@ export function MaterialsContent() {
       : MARKETING_ASSETS.filter((item) => item.category === selectedCategory);
 
   function copyToClipboard(text: string, title: string) {
-    navigator.clipboard.writeText(text);
-    toast.success(`Texto "${title}" copiado com sucesso!`);
+    if (text.includes(REFERRAL_LINK_PLACEHOLDER)) {
+      toast.error("O seu link de parceiro ainda não carregou. Tente novamente.");
+      return;
+    }
+    navigator.clipboard
+      .writeText(text)
+      .then(() => toast.success(`Texto "${title}" copiado com sucesso!`))
+      .catch(() => toast.error("Não foi possível copiar o texto."));
   }
 
   return (
@@ -36,7 +47,7 @@ export function MaterialsContent() {
       {/* GRID DE ARTES */}
       <div
         data-tour="art-cards-grid"
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
+        className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5"
       >
         {filteredAssets.map((asset) => (
           <AssetCard
@@ -47,7 +58,7 @@ export function MaterialsContent() {
         ))}
       </div>
 
-      <SalesCopiesSection onCopy={copyToClipboard} />
+      <SalesCopiesSection referralLink={referralLink} onCopy={copyToClipboard} />
 
       <MarketingTipsCard />
 

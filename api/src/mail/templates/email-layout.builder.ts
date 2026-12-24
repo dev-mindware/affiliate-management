@@ -613,6 +613,55 @@ export class MindgestEmailLayout {
   }
 
   // =========================================================================
+  // Novo lead de parceiro (Para Administradores)
+  // =========================================================================
+  static renderNewLeadAdmin(data: { affiliate: any; lead: any }): { subject: string; html: string } {
+    // Os dados do lead sao texto livre escrito pelo parceiro.
+    const escapeHtml = (value: unknown) =>
+      String(value || "-")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    const rows: [string, unknown][] = [
+      ["Cliente:", data.lead?.clientNome],
+      ["Telefone:", data.lead?.clientTelefone],
+      ["Notas:", data.lead?.notas],
+      ["Parceiro:", data.affiliate?.nomeCompleto],
+      ["Email do parceiro:", data.affiliate?.email],
+    ];
+
+    const contentHtml = `
+      <div class="alert-box" style="background-color: #f0f9ff; border-left-color: #0284c7; color: #075985;">
+        <strong>Um parceiro registou um novo lead</strong> que aguarda contacto da equipa.
+      </div>
+
+      <table style="width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 13px;">
+        ${rows
+          .map(
+            ([label, value]) => `
+        <tr style="border-bottom: 1px solid #ede8fc;">
+          <td style="padding: 8px 0; color: #6b7280; font-weight: 600;">${label}</td>
+          <td style="padding: 8px 0; color: #18181b;">${escapeHtml(value)}</td>
+        </tr>`,
+          )
+          .join("")}
+      </table>
+    `;
+
+    return {
+      subject: `[Admin] Novo lead: ${String(data.lead?.clientNome || "Cliente").replace(/[\r\n]+/g, " ")}`,
+      html: this.render({
+        title: "Novo Lead de Parceiro",
+        badgeText: "ADMIN ALERTA",
+        preheader: `Novo lead de ${escapeHtml(data.affiliate?.nomeCompleto)}.`,
+        contentHtml,
+      }),
+    };
+  }
+
+  // =========================================================================
   // MODELO 6: Novo Pedido de Levantamento (Para Administradores)
   // =========================================================================
   static renderWithdrawalRequestedAdmin(data: { affiliate: any; withdrawal: any }): { subject: string; html: string } {
@@ -634,7 +683,7 @@ export class MindgestEmailLayout {
           <td style="padding: 8px 0; color: #18181b;">${data.affiliate?.email || "-"}</td>
         </tr>
         <tr style="border-bottom: 1px solid #ede8fc;">
-          <td style="padding: 8px 0; color: #6b7280; font-weight: 600;">Valor do Saque:</td>
+          <td style="padding: 8px 0; color: #6b7280; font-weight: 600;">Valor do levantamento:</td>
           <td style="padding: 8px 0; color: #16a34a; font-weight: 800; font-size: 16px;">${valorFormatado}</td>
         </tr>
         <tr style="border-bottom: 1px solid #ede8fc;">
@@ -949,7 +998,7 @@ export class MindgestEmailLayout {
       </p>
 
       <div class="highlight-card" style="background-color: #f0fdf4; border-color: #86efac;">
-        <div style="font-size: 12px; font-weight: 600; color: #15803d; text-transform: uppercase;">Saldo Pronto para Saque</div>
+        <div style="font-size: 12px; font-weight: 600; color: #15803d; text-transform: uppercase;">Saldo Pronto para Levantamento</div>
         <div style="font-size: 26px; font-weight: 800; color: #16a34a; margin-top: 4px;">${saldoFormatado}</div>
       </div>
 
@@ -964,9 +1013,9 @@ export class MindgestEmailLayout {
     `;
 
     return {
-      subject: `Atingiu o valor mínimo de levantamento (${saldoFormatado})! Já pode solicitar o seu saque 💳`,
+      subject: `Atingiu o valor mínimo de levantamento (${saldoFormatado})! Já pode pedir o levantamento 💳`,
       html: this.render({
-        title: "Saldo Disponível para Saque!",
+        title: "Saldo Disponível para Levantamento!",
         badgeText: "CARTEIRA PRONTA",
         preheader: `O seu saldo disponível atingiu ${saldoFormatado}. Solicite o seu levantamento bancário agora.`,
         contentHtml,

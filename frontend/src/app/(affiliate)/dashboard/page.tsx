@@ -1,18 +1,13 @@
 import { DashboardPageContent, PageWrapper } from "@/components";
+import { getMindgestAppUrl } from "@/lib/referral";
 import { Suspense } from "react";
 
 export default function DashboardPage() {
-  const mindgestAppUrl = (
-    process.env.MINDGEST_APP_URL ||
-    process.env.NEXT_PUBLIC_MINDGEST_APP_URL ||
-    "https://mindgest.mindware.ao"
-  )
-    .trim()
-    .replace(/^['"]|['"]$/g, "");
+  const mindgestAppUrl = getMindgestAppUrl();
 
   return (
-    <PageWrapper subRoute="Dashboard" tourId="dashboard">
-      <Suspense fallback={<div>Carregando dashboard...</div>}>
+    <PageWrapper subRoute="Painel" tourId="dashboard">
+      <Suspense fallback={<div>A carregar o painel...</div>}>
         <DashboardPageContent mindgestAppUrl={mindgestAppUrl} />
       </Suspense>
     </PageWrapper>

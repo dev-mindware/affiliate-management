@@ -22,7 +22,7 @@ export function AssetCard({ asset, onPreview }: AssetCardProps) {
           src={assetUrl}
           alt={asset.title}
           fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
           className="object-cover transition-transform duration-300 group-hover:scale-105"
         />
 
@@ -46,18 +46,18 @@ export function AssetCard({ asset, onPreview }: AssetCardProps) {
       </div>
 
       {/* METADADOS E AÇÃO DE DOWNLOAD */}
-      <div className="flex flex-col justify-between flex-1 p-4 gap-3">
+      <div className="flex flex-col justify-between flex-1 p-3 sm:p-4 gap-3">
         <div className="space-y-1">
           <h4 className="text-xs font-bold text-foreground leading-snug line-clamp-2">
             {asset.title}
           </h4>
-          <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed">
+          <p className="hidden sm:block text-[11px] text-muted-foreground line-clamp-2 leading-relaxed">
             {asset.description}
           </p>
         </div>
 
         <div className="flex items-center justify-between pt-2 border-t border-border/60 text-[11px] text-muted-foreground">
-          <span>
+          <span className="hidden sm:inline">
             {asset.size} • {asset.dimensions}
           </span>
           <a
@@ -71,7 +71,7 @@ export function AssetCard({ asset, onPreview }: AssetCardProps) {
             title="Descarregar esta arte"
           >
             <Icon name="Download" size={12} />
-            Baixar
+            Descarregar
           </a>
         </div>
       </div>

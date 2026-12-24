@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 export const metadata = {
   title: "Configurações | Mindware Affiliate",
-  description: "Gerencie suas informações pessoais e de aparência.",
+  description: "Faça a gestão das suas informações pessoais e de aparência.",
 };
 
 export default function SettingsPage() {

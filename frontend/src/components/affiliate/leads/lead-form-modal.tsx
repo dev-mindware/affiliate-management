@@ -10,7 +10,7 @@ export function LeadFormModal() {
     return (
         <GlobalModal
             id="create-lead"
-            title="Registrar Novo Lead"
+            title="Registar Novo Lead"
             className="sm:max-w-[600px]"
         >
             <RegisterLeadForm 

@@ -574,6 +574,12 @@ body {
   padding: 6px 14px;
 }
 
+.driver-popover.affiliate-tour-popover .affiliate-tour-skip-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+}
+
 .driver-popover.affiliate-tour-popover .driver-popover-next-btn {
   border: 1px solid var(--primary);
   background: var(--primary);

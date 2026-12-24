@@ -61,12 +61,12 @@ export function RegisterLeadForm({ onSuccess, onCancel }: RegisterLeadFormProps)
 
         createLead(payload, {
             onSuccess: () => {
-                toast.success("Lead registrado com sucesso!");
+                toast.success("Lead registado com sucesso!");
                 reset();
                 onSuccess?.();
             },
             onError: (error: any) => {
-                toast.error(error.response?.data?.detail || "Erro ao registrar lead.");
+                toast.error(error.response?.data?.detail || error.response?.data?.message || "Erro ao registar lead.");
             }
         });
     }
@@ -81,7 +81,7 @@ export function RegisterLeadForm({ onSuccess, onCancel }: RegisterLeadFormProps)
                         <Field>
                             <FieldLabel>Nome do Cliente</FieldLabel>
                             <FieldContent>
-                                <Input placeholder="Ex: João Lourenço" {...field} />
+                                <Input placeholder="Ex: Maria Fernandes" {...field} />
                                 <FieldError errors={[fieldState.error]} />
                             </FieldContent>
                         </Field>
@@ -147,6 +147,11 @@ export function RegisterLeadForm({ onSuccess, onCancel }: RegisterLeadFormProps)
                 )}
             />
 
+            <p className="text-xs text-muted-foreground">
+                Para clientes do Mindgest não precisa de registar um lead. Partilhe o seu link de
+                parceiro e o cliente fica ligado à sua conta.
+            </p>
+
             <div className="flex justify-end gap-3 pt-4 border-t">
                 <Button 
                     type="button" 
@@ -157,7 +162,7 @@ export function RegisterLeadForm({ onSuccess, onCancel }: RegisterLeadFormProps)
                     Cancelar
                 </Button>
                 <ButtonSubmit isLoading={isPending} className="w-full md:w-auto">
-                    Registrar Lead
+                    Registar Lead
                 </ButtonSubmit>
             </div>
         </form>

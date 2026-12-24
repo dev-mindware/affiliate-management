@@ -4,7 +4,7 @@ import { Suspense } from "react";
 export default function ServicesPage() {
   return (
     <PageWrapper subRoute="Planos">
-      <Suspense fallback={<div>Carregando planos...</div>}>
+      <Suspense fallback={<div>A carregar planos...</div>}>
         <ServicesPageContent />
       </Suspense> 
     </PageWrapper>

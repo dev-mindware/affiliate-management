@@ -8,7 +8,7 @@ export default function WalletPage() {
       <div className="space-y-6">
         <TitleList
           title="Carteira"
-          suTitle="Acompanhe seu saldo e solicite saques."
+          suTitle="Acompanhe o seu saldo e peça levantamentos."
         />
         <Suspense fallback={<div>Carregando carteira...</div>}>
           <WalletContent />

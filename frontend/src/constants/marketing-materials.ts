@@ -142,6 +142,8 @@ export const MARKETING_ASSETS: MarketingAsset[] = [
   },
 ];
 
+export const REFERRAL_LINK_PLACEHOLDER = "{{SEU_LINK_DE_PARCEIRO}}";
+
 export const SALES_COPIES: SalesCopy[] = [
   {
     id: "copy-1",
@@ -198,13 +200,14 @@ Subscreva o plano ideal para a sua atividade através do link:
   },
   {
     id: "copy-4",
-    title: "Status de WhatsApp / Stories do Instagram",
+    title: "Estado do WhatsApp / Stories do Instagram",
     badge: "Redes Sociais",
     text: `Precisa de um software de faturação certificado pela AGT para a sua empresa ou loja?
 
 Com o Mindgest emite faturas e controla o seu negócio em segundos, pelo computador ou telemóvel!
 
 Planos a partir de 5.445,22 Kz/mês.
-Fale comigo ou clique no link da bio para ativar hoje mesmo!`,
+Ative hoje mesmo aqui:
+{{SEU_LINK_DE_PARCEIRO}}`,
   },
 ];

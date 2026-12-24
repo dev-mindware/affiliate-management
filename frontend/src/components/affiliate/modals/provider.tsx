@@ -7,6 +7,7 @@ import {
     NotificationDetailsModal,
     SimulatorModal
 } from "./";
+import { LeadFormModal } from "../leads/lead-form-modal";
 
 export function AffiliateModalProvider() {
     return (
@@ -16,6 +17,7 @@ export function AffiliateModalProvider() {
             <RankingModal />
             <NotificationDetailsModal />
             <SimulatorModal />
+            <LeadFormModal />
         </>
     );
 }

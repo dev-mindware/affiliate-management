@@ -1,8 +1,8 @@
 import { HeroImageSide, RegisterForm } from "@/components/auth";
 
 export const metadata = {
-  title: "Cadastro | Mindware Affiliate",
-  description: "Crie sua conta de parceiro de afiliados.",
+  title: "Criar conta | Mindware Affiliate",
+  description: "Crie a sua conta de parceiro.",
 };
 
 export default function RegisterPage() {

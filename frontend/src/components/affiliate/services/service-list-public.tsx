@@ -1,17 +1,23 @@
 "use client";
 
-import { useDashboardKPIs, usePartnerProgramPlans } from "@/hooks/affiliate";
+import { useDashboardKPIs, usePartnerProgramPlans, useProfile } from "@/hooks/affiliate";
 import {
   Badge,
+  Button,
   Column,
   GenericTable,
+  Icon,
   ItemStatusBadge,
   ListSkeleton,
   RequestError,
 } from "@workspace/ui";
 import { PartnerProgramPlan } from "@workspace/types/affiliate";
 import { formatCurrency } from "@workspace/utils";
+import { supportWhatsappUrl } from "@/constants/support";
 import { MobileCard } from "@/components/shared/mobile-card";
+
+// Igual à regra da API: a certificação fica disponível a partir de 15 clientes ativos.
+const CERTIFICATION_MIN_CLIENTS = 15;
 
 export function ServiceListPublic() {
   const {
@@ -22,7 +28,23 @@ export function ServiceListPublic() {
   } = usePartnerProgramPlans();
 
   const { data: kpis } = useDashboardKPIs();
-  const isCertified = kpis?.partner_program?.certification_status === "approved";
+  const { data: profile } = useProfile();
+  const certificationStatus = kpis?.partner_program?.certification_status;
+  const isCertified = certificationStatus === "approved";
+
+  const planStatus = (plan: PartnerProgramPlan) =>
+    !plan.certified_only || isCertified ? (
+      <ItemStatusBadge status="active" />
+    ) : (
+      <Badge variant="outline">Requer certificação</Badge>
+    );
+
+  const missingClients = Math.max(
+    0,
+    CERTIFICATION_MIN_CLIENTS - (kpis?.partner_program?.active_clients ?? 0),
+  );
+  const canRequestCertification =
+    certificationStatus === "eligible" || certificationStatus === "rejected";
 
   const planColumns: Column<PartnerProgramPlan>[] = [
     {
@@ -75,12 +97,39 @@ export function ServiceListPublic() {
     {
       key: "active",
       header: "Estado",
-      render: (_, item) => <ItemStatusBadge status={!item.certified_only || isCertified ? "active" : "inactive"} />,
+      render: (_, item) => planStatus(item),
     },
   ];
 
   return (
     <div className="space-y-4">
+      {kpis?.partner_program && !isCertified && (
+        <div className="flex flex-col gap-3 rounded-lg border border-primary/20 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <h2 className="text-sm font-semibold">O plano PRO exige certificação</h2>
+            <p className="text-sm text-muted-foreground">
+              Sem certificação, as vendas PRO não geram comissão.{" "}
+              {canRequestCertification
+                ? "Já pode pedir a sua."
+                : `Pode pedi-la a partir de ${CERTIFICATION_MIN_CLIENTS} clientes ativos. Faltam ${missingClients}.`}
+            </p>
+          </div>
+          {canRequestCertification && (
+            <Button asChild size="sm" className="shrink-0">
+              <a
+                href={supportWhatsappUrl(
+                  `Olá! Sou o parceiro ${profile?.codigo_afiliado ?? ""} e quero pedir a certificação para vender o plano PRO.`,
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Icon name="BadgeCheck" className="size-4" />
+                Pedir certificação
+              </a>
+            </Button>
+          )}
+        </div>
+      )}
 
       {isPlansLoading ? (
         <ListSkeleton />
@@ -91,7 +140,7 @@ export function ServiceListPublic() {
           <div className="block sm:hidden space-y-3">
             {!plans || plans.length === 0 ? (
               <div className="text-center py-8 px-4 border rounded-2xl bg-card text-muted-foreground text-xs">
-                No momento não existem planos Mindgest ativos para promoção.
+                De momento não existem planos Mindgest ativos para promoção.
               </div>
             ) : (
               plans.map((item) => (
@@ -100,9 +149,7 @@ export function ServiceListPublic() {
                   title={item.name}
                   subtitle={item.description || "Plano Mindgest"}
                   icon="Layers"
-                  badge={
-                    <ItemStatusBadge status={!item.certified_only || isCertified ? "active" : "inactive"} />
-                  }
+                  badge={planStatus(item)}
                   fields={[
                     { label: "Valor Base", value: formatCurrency(item.price) },
                     {
@@ -121,7 +168,7 @@ export function ServiceListPublic() {
               data={plans || []}
               columns={planColumns}
               emptyTitle="Nenhum plano disponível"
-              emptyDescription="No momento não existem planos Mindgest ativos para promoção."
+              emptyDescription="De momento não existem planos Mindgest ativos para promoção."
               emptyIcon="FileText"
             />
           </div>

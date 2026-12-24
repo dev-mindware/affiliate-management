@@ -1,12 +1,13 @@
 import { Icon } from "@workspace/ui";
-import { SALES_COPIES } from "@/constants/marketing-materials";
+import { REFERRAL_LINK_PLACEHOLDER, SALES_COPIES } from "@/constants/marketing-materials";
 import { SalesCopyCard } from "./sales-copy-card";
 
 interface SalesCopiesSectionProps {
+  referralLink: string;
   onCopy: (text: string, title: string) => void;
 }
 
-export function SalesCopiesSection({ onCopy }: SalesCopiesSectionProps) {
+export function SalesCopiesSection({ referralLink, onCopy }: SalesCopiesSectionProps) {
   return (
     <div
       data-tour="sales-copies-section"
@@ -26,7 +27,16 @@ export function SalesCopiesSection({ onCopy }: SalesCopiesSectionProps) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {SALES_COPIES.map((copy) => (
-          <SalesCopyCard key={copy.id} copy={copy} onCopy={onCopy} />
+          <SalesCopyCard
+            key={copy.id}
+            copy={{
+              ...copy,
+              text: referralLink
+                ? copy.text.replaceAll(REFERRAL_LINK_PLACEHOLDER, referralLink)
+                : copy.text,
+            }}
+            onCopy={onCopy}
+          />
         ))}
       </div>
     </div>

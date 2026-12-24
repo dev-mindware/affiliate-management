@@ -219,6 +219,15 @@ export function useOnboardingTour(tourId: OnboardingTourId) {
       nextBtnText: "Seguinte",
       prevBtnText: "Anterior",
       doneBtnText: "Concluir",
+      onPopoverRender: (popover) => {
+        if (d.isLastStep()) return;
+        const skipButton = document.createElement("button");
+        skipButton.type = "button";
+        skipButton.innerText = "Saltar";
+        skipButton.className = "affiliate-tour-skip-btn";
+        skipButton.addEventListener("click", () => d.destroy());
+        popover.footerButtons.prepend(skipButton);
+      },
       onHighlighted: () => {
         try {
           const idx = d.getActiveIndex();

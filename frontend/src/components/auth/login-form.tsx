@@ -28,6 +28,11 @@ export function LoginForm() {
     try {
       const res = await loginAction(data);
 
+      if (res.pendingApproval) {
+        router.push("/auth/pending");
+        return;
+      }
+
       if (res.error) {
         ErrorMessage(res.error);
         return;
@@ -53,13 +58,14 @@ export function LoginForm() {
       <div className="flex flex-col items-center gap-2 text-center">
         <Image src={Logo} alt="Logo" className="size-20" />
         <h1 className="text-2xl font-bold">Bem-vindo de volta</h1>
-        <p className="text-muted-foreground text-sm">Acesso ao portal do afiliado</p>
+        <p className="text-muted-foreground text-sm">Acesso ao portal do parceiro</p>
       </div>
 
       <div className="grid gap-6">
         <div className="flex flex-col gap-2">
-          <label className="text-sm font-medium">Email</label>
+          <label htmlFor="login-email" className="text-sm font-medium">Email</label>
           <Input
+            id="login-email"
             type="email"
             placeholder="exemplo@mindware.ao"
             {...register("email")}
@@ -72,17 +78,18 @@ export function LoginForm() {
 
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <label className="text-sm font-medium">Senha</label>
+            <label htmlFor="login-password" className="text-sm font-medium">Palavra-passe</label>
             <Link
               href="/auth/forgot-password"
               className="text-sm text-primary underline-offset-4 hover:underline"
             >
-              Esqueceu sua senha?
+              Esqueceu a palavra-passe?
             </Link>
           </div>
           <Input
+            id="login-password"
             type="password"
-            placeholder="Insira a senha"
+            placeholder="Insira a palavra-passe"
             {...register("password")}
             autoComplete="current-password"
           />
@@ -97,7 +104,7 @@ export function LoginForm() {
         <div className="text-center text-sm text-muted-foreground mt-2">
           Não tem uma conta?{" "}
           <Link href="/auth/register" className="text-primary hover:underline font-medium">
-            Cadastre-se
+            Criar conta
           </Link>
         </div>
       </div>
