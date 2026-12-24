@@ -6,7 +6,6 @@ import { dateRange, normalizePagination, orderBy, paginated } from "../common/fi
 import { leadDto } from "../common/serializers";
 import { PrismaService } from "../prisma/prisma.service";
 import { LeadFilterDto } from "./dto/lead-filter.dto";
-import { MailService } from "../mail/mail.service";
 import { NotificationsService } from "../notifications/notifications.service";
 
 const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
@@ -22,7 +21,6 @@ export class LeadsService {
     private prisma: PrismaService,
     private commissions: CommissionsService,
     private notifications: NotificationsService,
-    private mail: MailService,
   ) {}
 
   async list(filter: LeadFilterDto) {
@@ -48,36 +46,6 @@ export class LeadsService {
       this.prisma.leadNotification.count({ where }),
     ]);
     return paginated(items.map(leadDto), total, p.page, p.limit);
-  }
-
-  async createByAffiliate(affiliateId: string, body: any) {
-    const lead = await this.prisma.leadNotification.create({
-      data: {
-        affiliateId,
-        serviceId: Number(body.service_id),
-        clientNome: body.client_nome,
-        clientTelefone: body.client_telefone,
-        notas: body.notas,
-      },
-      include: { affiliate: true },
-    });
-
-    this.mail
-      .sendNewLeadToAdmins(lead.affiliate, lead)
-      .catch(() => {});
-
-    if (lead.affiliate?.userId) {
-      await this.notifications.create({
-        userId: lead.affiliate.userId,
-        title: "Novo lead registado",
-        message: `O seu lead do cliente ${lead.clientNome} foi registado com sucesso.`,
-        type: "lead",
-        entity: "LeadNotification",
-        entityId: lead.id,
-      });
-    }
-
-    return leadDto(lead);
   }
 
   async updateStatus(id: string, statusValue: string) {

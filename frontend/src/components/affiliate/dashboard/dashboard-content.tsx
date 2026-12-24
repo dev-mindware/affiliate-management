@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useDashboardChart, useDashboardKPIs, useProfile, useWithdrawalRequests } from "@/hooks/affiliate";
-import { useModalStore } from "@workspace/hooks";
 import { toast } from "sonner";
 import {
   Badge,
@@ -105,7 +104,6 @@ export function DashboardContent({ mindgestAppUrl }: DashboardContentProps) {
   const { data: chartDataRaw, isLoading: isChartLoading } = useDashboardChart(chartPeriod);
   const { data: withdrawals, isLoading: isWithdrawalsLoading } = useWithdrawalRequests(undefined, 5);
   const { data: profile } = useProfile();
-  const { openModal } = useModalStore();
 
   const chartData = (chartDataRaw || []).map((item: any) => ({
     date: item.date,
@@ -163,15 +161,6 @@ export function DashboardContent({ mindgestAppUrl }: DashboardContentProps) {
               <SelectItem value="annual" className="text-xs">Este ano</SelectItem>
             </SelectContent>
           </Select>
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => openModal("create-lead")}
-            className="gap-1.5"
-          >
-            <Icon name="UserPlus" className="size-3.5" />
-            <span>Novo Lead</span>
-          </Button>
         </div>
       </div>
 
@@ -470,14 +459,9 @@ export function DashboardContent({ mindgestAppUrl }: DashboardContentProps) {
       <PartnerQuickActions
         actions={[
           {
-            label: "Registar Novo Lead",
-            icon: "UserPlus",
-            variant: "default",
-            onClick: () => openModal("create-lead"),
-          },
-          {
             label: "Pedir levantamento",
             icon: "Wallet",
+            variant: "default",
             href: "/wallet",
           },
           {

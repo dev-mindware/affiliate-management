@@ -10,7 +10,6 @@ export const PUBLIC_ROUTES = [
 
 export const PRIVATE_ROUTE_PREFIXES = [
   "/dashboard",
-  "/leads",
   "/commissions",
   "/wallet",
   "/definitions",

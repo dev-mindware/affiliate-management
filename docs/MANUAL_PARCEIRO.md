@@ -21,15 +21,14 @@ Este manual descreve o funcionamento do portal do parceiro: como se registar, pr
 9. [Simulador de comissões](#9-simulador-de-comissões)
 10. [Ranking](#10-ranking)
 11. [Notificações](#11-notificações)
-12. [Leads (oportunidades)](#12-leads-oportunidades)
-13. [Configurações](#13-configurações)
-14. [Sobre o Programa](#14-sobre-o-programa)
-15. [Níveis e certificação](#15-níveis-e-certificação)
-16. [Como são calculadas as comissões](#16-como-são-calculadas-as-comissões)
-17. [Estados e glossário](#17-estados-e-glossário)
-18. [Fluxo completo recomendado](#18-fluxo-completo-recomendado)
-19. [Perguntas frequentes](#19-perguntas-frequentes)
-20. [Boas práticas e suporte](#20-boas-práticas-e-suporte)
+12. [Configurações](#12-configurações)
+13. [Sobre o Programa](#13-sobre-o-programa)
+14. [Níveis e certificação](#14-níveis-e-certificação)
+15. [Como são calculadas as comissões](#15-como-são-calculadas-as-comissões)
+16. [Estados e glossário](#16-estados-e-glossário)
+17. [Fluxo completo recomendado](#17-fluxo-completo-recomendado)
+18. [Perguntas frequentes](#18-perguntas-frequentes)
+19. [Boas práticas e suporte](#19-boas-práticas-e-suporte)
 
 ---
 
@@ -49,7 +48,6 @@ O **Mindware Affiliate** é o portal onde os parceiros Mindware:
 | Modelo | O que é | Onde aparece |
 |--------|---------|--------------|
 | **Partners Program** | Comissões sobre planos Mindgest (BASE, SMART, PRO) via código/link | Painel, Clientes, Planos, Sobre |
-| **Leads / Serviços** | Registo manual de potenciais clientes ligados a serviços | Página Leads |
 
 O foco principal do programa comercial é o **Partners Program**.
 
@@ -196,7 +194,7 @@ Lista todas as comissões associadas à sua conta.
 | Origem | Descrição | Comportamento típico na carteira |
 |--------|-----------|----------------------------------|
 | **Partners Program** | Pagamento de plano Mindgest (adesão ou renovação) | Entra como comissão aprovada e disponível |
-| **Serviços / Leads** | Conversão ligada a serviço/lead | Pode entrar primeiro em **saldo pendente** até aprovação administrativa |
+| **Serviços** | Venda de um serviço Mindware | Pode entrar primeiro em **saldo pendente** até aprovação administrativa |
 
 ---
 
@@ -349,36 +347,7 @@ Recomenda-se verificar o sino regularmente para acompanhar aprovações, novos c
 
 ---
 
-## 12. Leads (oportunidades)
-
-A área de **Leads** permite registar potenciais clientes ligados a **serviços** (fluxo complementar ao Partners Program).
-
-### Lista
-
-Colunas: Cliente, Contato, Status, Criado em, Ver detalhes.
-
-### Filtros de estado
-
-- Novo
-- Contatado
-- Convertido
-- Perdido
-
-### Criar um lead
-
-1. Clique em **Novo Lead**.
-2. Preencha nome do cliente, telefone, serviço e notas (opcional).
-3. Guarde.
-
-**Notas importantes**
-
-- O afiliado **cria e consulta** leads.
-- A alteração de estado do lead (ex.: de Novo para Convertido) é tipicamente feita pela equipa Mindware / admin.
-- Quando um lead se converte e gera comissão de serviço, essa comissão pode aparecer primeiro em **saldo pendente** até aprovação.
-
----
-
-## 13. Configurações
+## 12. Configurações
 
 Rota: **Configurações** (`/definitions`).
 
@@ -404,7 +373,7 @@ Mantenha o IBAN correto para evitar rejeição de transferências.
 
 ---
 
-## 14. Sobre o Programa
+## 13. Sobre o Programa
 
 A página **Sobre** resume o programa dentro do próprio portal:
 
@@ -418,9 +387,9 @@ Use esta página como referência rápida; este manual aprofunda os mesmos temas
 
 ---
 
-## 15. Níveis e certificação
+## 14. Níveis e certificação
 
-### 15.1 Tabela de níveis
+### 14.1 Tabela de níveis
 
 O nível é calculado pelo número de **clientes ativos** (subscrições ativas atribuídas ao seu código).
 
@@ -436,14 +405,14 @@ O nível é calculado pelo número de **clientes ativos** (subscrições ativas 
 
 O **1.º pagamento** (mensal ou anual) permanece **20%** em todos os níveis.
 
-### 15.2 Regras de evolução
+### 14.2 Regras de evolução
 
 - A subida de nível é **automática** ao atingir o limiar de clientes ativos.
 - O nível **pode descer** se o número de clientes ativos cair abaixo do limiar atual.
 - Clientes com subscrição **mensal ou anual** ativa contam para o total.
 - Apenas clientes **ativos** contam; cancelados/expirados deixam de contar.
 
-### 15.3 Certificação Comercial
+### 14.3 Certificação Comercial
 
 | Estado | Significado |
 |--------|-------------|
@@ -462,9 +431,9 @@ Benefícios típicos da certificação: acesso ao PRO, materiais premium e posic
 
 ---
 
-## 16. Como são calculadas as comissões
+## 15. Como são calculadas as comissões
 
-### 16.1 Partners Program (planos Mindgest)
+### 15.1 Partners Program (planos Mindgest)
 
 | Momento | Percentagem |
 |---------|-------------|
@@ -477,19 +446,19 @@ Benefícios típicos da certificação: acesso ao PRO, materiais premium e posic
 - Cliente paga 1.º mês de 11.998,22 Kz → comissão ≈ **20%** = 2.399,64 Kz  
 - Nas renovações mensais seguintes → comissão ≈ **20%** (15% base + 5% bónus Prata)
 
-### 16.2 Eventos que afetam comissões
+### 15.2 Eventos que afetam comissões
 
 - **Pagamento confirmado** de referido → gera comissão
 - **Reembolso / chargeback / falha de pagamento / suspensão** → a comissão associada pode ser invalidada e o saldo ajustado
 - **Cancelamento** do cliente → deixa de contar para o nível e para futuras renovações
 
-### 16.3 Serviços / leads
+### 15.3 Serviços
 
 Comissões de serviços seguem o valor de comissão definido no serviço e o fluxo de aprovação administrativa (podem ficar em saldo pendente até aprovação).
 
 ---
 
-## 17. Estados e glossário
+## 16. Estados e glossário
 
 ### Estado da conta do afiliado
 
@@ -531,7 +500,7 @@ Comissões de serviços seguem o valor de comissão definido no serviço e o flu
 
 ---
 
-## 18. Fluxo completo recomendado
+## 17. Fluxo completo recomendado
 
 1. **Registar-se** no portal e aguardar aprovação.
 2. **Entrar** e copiar o **código** / **link de indicação** no Painel.
@@ -545,7 +514,7 @@ Comissões de serviços seguem o valor de comissão definido no serviço e o flu
 
 ---
 
-## 19. Perguntas frequentes
+## 18. Perguntas frequentes
 
 **O meu nível desce se perder clientes?**  
 Sim. O número de clientes ativos é recalculado. Se ficar abaixo do limiar do nível atual, a comissão recorrente ajusta-se no processamento seguinte.
@@ -562,9 +531,6 @@ Em regra, **24h a 48h úteis** após a submissão, dependendo da disponibilidade
 **Qual é o valor mínimo de levantamento?**  
 **5.000 Kz**.
 
-**Posso editar o estado dos meus leads?**  
-Normalmente não. O afiliado cria e consulta; a equipa Mindware gere a evolução do estado.
-
 **O que acontece se o meu pedido de levantamento for rejeitado?**  
 O valor regressa ao **saldo disponível**.
 
@@ -573,7 +539,7 @@ Provavelmente a conta ainda está **pendente de aprovação**. Aguarde a valida�
 
 ---
 
-## 20. Boas práticas e suporte
+## 19. Boas práticas e suporte
 
 ### Boas práticas
 
@@ -612,7 +578,6 @@ Para questões de conta, aprovação, certificação, comissões ou levantamento
 | Notificações | Sino | Ler e marcar como lidas |
 | Simulador | Botão no header | Estimar ganhos |
 | Ranking | Ícone troféu | Ver classificação |
-| Leads | `/leads` | Criar e consultar oportunidades |
 
 ---
 

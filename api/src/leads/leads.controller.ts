@@ -1,9 +1,8 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from "@nestjs/common";
+import { Body, Controller, Get, Param, Patch, Query } from "@nestjs/common";
 import { ApiBearerAuth, ApiTags, ApiOperation, ApiResponse, ApiParam } from "@nestjs/swagger";
 import { UserRole } from "@prisma/client";
-import { CurrentUser } from "../auth/decorators/current-user.decorator";
 import { Roles } from "../auth/decorators/roles.decorator";
-import { LeadBodyDto, LeadStatusBodyDto } from "./dto/lead-body.dto";
+import { LeadStatusBodyDto } from "./dto/lead-body.dto";
 import { LeadFilterDto } from "./dto/lead-filter.dto";
 import { LeadsService } from "./leads.service";
 
@@ -33,25 +32,5 @@ export class LeadsController {
   @ApiResponse({ status: 403, description: "Forbidden." })
   update(@Param("id") id: string, @Body() body: LeadStatusBodyDto) {
     return this.leads.updateStatus(id, body.status);
-  }
-
-  @Roles(UserRole.AFFILIATE, UserRole.ADMIN)
-  @Get("affiliate/leads")
-  @ApiOperation({ summary: "List current affiliate's leads", description: "Retrieve a list of leads referred by the currently authenticated affiliate." })
-  @ApiResponse({ status: 200, description: "Successfully retrieved affiliate's leads." })
-  @ApiResponse({ status: 401, description: "Unauthorized." })
-  async mine(@CurrentUser() user: any, @Query() filter: LeadFilterDto) {
-    const result = await this.leads.list({ ...filter, affiliateId: user.affiliate.id });
-    return result.items;
-  }
-
-  @Roles(UserRole.AFFILIATE, UserRole.ADMIN)
-  @Post("affiliate/leads")
-  @ApiOperation({ summary: "Submit a new lead", description: "Allows an affiliate to register a new lead/client recommendation in the system." })
-  @ApiResponse({ status: 201, description: "Lead submitted successfully." })
-  @ApiResponse({ status: 400, description: "Validation or service lookup error." })
-  @ApiResponse({ status: 401, description: "Unauthorized." })
-  createMine(@CurrentUser() user: any, @Body() body: LeadBodyDto) {
-    return this.leads.createByAffiliate(user.affiliate.id, body);
   }
 }
