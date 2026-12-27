@@ -5,7 +5,8 @@ import { ApiBearerAuth, ApiTags, ApiOperation, ApiResponse, ApiParam, ApiConsume
 import { UserRole } from "@prisma/client";
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
 import { Roles } from "../auth/decorators/roles.decorator";
-import { RejectWithdrawalDto } from "./dto/withdrawal-body.dto";
+import { BulkIdsDto } from "../common/dto/bulk-ids.dto";
+import { BulkRejectWithdrawalDto, RejectWithdrawalDto } from "./dto/withdrawal-body.dto";
 import { WithdrawalFilterDto } from "./dto/withdrawal-filter.dto";
 import { UploadedProof, WithdrawalsService } from "./withdrawals.service";
 
@@ -32,6 +33,22 @@ export class WithdrawalsController {
   @ApiResponse({ status: 401, description: "Unauthorized." })
   async mine(@CurrentUser() user: any, @Query() filter: WithdrawalFilterDto) {
     return this.withdrawals.list({ ...filter, affiliateId: user.affiliate.id });
+  }
+
+  @Roles(UserRole.ADMIN)
+  @Post("admin/withdrawals/bulk-approve")
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiOperation({ summary: "Aprovar levantamentos em massa", description: "Aprova múltiplos pedidos de levantamento pendentes em lote." })
+  bulkApprove(@Body() body: BulkIdsDto) {
+    return this.withdrawals.bulkApprove(body.ids);
+  }
+
+  @Roles(UserRole.ADMIN)
+  @Post("admin/withdrawals/bulk-reject")
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiOperation({ summary: "Rejeitar levantamentos em massa", description: "Rejeita múltiplos pedidos de levantamento pendentes em lote." })
+  bulkReject(@Body() body: BulkRejectWithdrawalDto) {
+    return this.withdrawals.bulkReject(body.ids, body.notas_admin);
   }
 
   @Roles(UserRole.ADMIN)

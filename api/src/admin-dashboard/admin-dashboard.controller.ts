@@ -1,8 +1,9 @@
-import { Controller, Get } from "@nestjs/common";
+import { Controller, Get, Query } from "@nestjs/common";
 import { ApiBearerAuth, ApiTags, ApiOperation, ApiResponse } from "@nestjs/swagger";
 import { UserRole } from "@prisma/client";
 import { Roles } from "../auth/decorators/roles.decorator";
 import { AdminDashboardService } from "./admin-dashboard.service";
+import { AdminDashboardQueryDto } from "./dto/admin-dashboard-query.dto";
 
 @ApiTags("admin-dashboard")
 @ApiBearerAuth()
@@ -15,12 +16,25 @@ export class AdminDashboardController {
   @ApiOperation({
     summary: "Get administration analytics KPIs",
     description:
-      "Retrieve high-level key performance indicators including total and active affiliates, pending approvals, total pending commission value, and monthly paid-out totals. Access restricted to Administrator role.",
+      "Retrieve global snapshot metrics and period-scoped KPIs (new affiliates registered, approvals, leads, commissions generated, withdrawals paid, and period-over-period delta).",
   })
   @ApiResponse({ status: 200, description: "Successfully retrieved dashboard KPI analytical metrics." })
   @ApiResponse({ status: 401, description: "Unauthorized." })
   @ApiResponse({ status: 403, description: "Forbidden." })
-  kpis() {
-    return this.dashboard.getKpis();
+  kpis(@Query() query: AdminDashboardQueryDto) {
+    return this.dashboard.getKpis(query);
+  }
+
+  @Get("analytics")
+  @ApiOperation({
+    summary: "Get administration time-series analytics and breakdowns",
+    description:
+      "Retrieve affiliate registrations vs approvals series, financial commissions vs withdrawals series, leads series, status/level distributions, and top 5 affiliates for the selected period.",
+  })
+  @ApiResponse({ status: 200, description: "Successfully retrieved dashboard analytics." })
+  @ApiResponse({ status: 401, description: "Unauthorized." })
+  @ApiResponse({ status: 403, description: "Forbidden." })
+  analytics(@Query() query: AdminDashboardQueryDto) {
+    return this.dashboard.getAnalytics(query);
   }
 }

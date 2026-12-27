@@ -4,7 +4,8 @@ import { UserRole } from "@prisma/client";
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
 import { Roles } from "../auth/decorators/roles.decorator";
 import { affiliateDto } from "../common/serializers";
-import { AffiliateAdminUpdateDto, AffiliateCreateDto, AffiliateProfileBodyDto, AffiliateStatusBodyDto } from "./dto/affiliate-body.dto";
+import { BulkIdsDto } from "../common/dto/bulk-ids.dto";
+import { AffiliateAdminUpdateDto, AffiliateCreateDto, AffiliateProfileBodyDto, AffiliateStatusBodyDto, BulkAffiliateStatusDto } from "./dto/affiliate-body.dto";
 import { AffiliateFilterDto } from "./dto/affiliate-filter.dto";
 import { AffiliatesService } from "./affiliates.service";
 
@@ -29,6 +30,34 @@ export class AffiliatesController {
   @ApiOperation({ summary: "Criar afiliado", description: "Cria um afiliado e a respetiva conta de acesso." })
   create(@Body() body: AffiliateCreateDto) {
     return this.affiliates.create(body);
+  }
+
+  @Roles(UserRole.ADMIN)
+  @Post("admin/affiliates/bulk-approve")
+  @ApiOperation({ summary: "Aprovar afiliados em massa", description: "Aprova múltiplos afiliados pendentes em lote, retornando sucessos e falhas parciais." })
+  bulkApprove(@Body() body: BulkIdsDto, @CurrentUser() user: any) {
+    return this.affiliates.bulkApprove(body.ids, user.id);
+  }
+
+  @Roles(UserRole.ADMIN)
+  @Post("admin/affiliates/bulk-reject")
+  @ApiOperation({ summary: "Rejeitar afiliados em massa", description: "Rejeita múltiplos afiliados pendentes em lote." })
+  bulkReject(@Body() body: BulkIdsDto) {
+    return this.affiliates.bulkReject(body.ids);
+  }
+
+  @Roles(UserRole.ADMIN)
+  @Patch("admin/affiliates/bulk-status")
+  @ApiOperation({ summary: "Atualizar estado de afiliados em massa", description: "Altera o estado operacional de múltiplos afiliados em lote." })
+  bulkUpdateStatus(@Body() body: BulkAffiliateStatusDto) {
+    return this.affiliates.bulkUpdateStatus(body.ids, body.status);
+  }
+
+  @Roles(UserRole.ADMIN)
+  @Post("admin/affiliates/bulk-marketing-reminder")
+  @ApiOperation({ summary: "Enviar lembrete de marketing em massa", description: "Envia e-mail motivacional de marketing para múltiplos afiliados." })
+  bulkMarketingReminder(@Body() body: BulkIdsDto) {
+    return this.affiliates.bulkSendMarketingBoost(body.ids);
   }
 
   @Roles(UserRole.ADMIN)

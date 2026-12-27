@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { runBulkAction } from "../common/bulk-action";
 import { AffiliateStatus, UserRole } from "@prisma/client";
 import * as bcrypt from "bcryptjs";
 import { toAffiliateStatus, toCertificationStatus, toPartnerLevel, toPartnerType } from "../common/enum-mappers";
@@ -322,5 +323,21 @@ export class AffiliatesService {
         `Erro ao conectar à API do MindGest (${url.origin}${url.pathname}): ${details || "falha de rede"}`,
       );
     }
+  }
+
+  bulkApprove(ids: string[], adminId: string) {
+    return runBulkAction(ids, (id) => this.approve(id, adminId));
+  }
+
+  bulkReject(ids: string[]) {
+    return runBulkAction(ids, (id) => this.reject(id));
+  }
+
+  bulkUpdateStatus(ids: string[], status: string) {
+    return runBulkAction(ids, (id) => this.updateStatus(id, status));
+  }
+
+  bulkSendMarketingBoost(ids: string[]) {
+    return runBulkAction(ids, (id) => this.sendMarketingBoost(id));
   }
 }

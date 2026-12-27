@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { IsNumber, IsOptional, IsString } from "class-validator";
+import { BulkIdsDto } from "../../common/dto/bulk-ids.dto";
 
 export class CommissionBodyDto {
   @ApiProperty({ example: "2f6c8614-71a4-47ec-934d-a1e4f3efb931" })
@@ -31,6 +32,13 @@ export class CommissionBodyDto {
 }
 
 export class RejectCommissionDto {
+  @ApiPropertyOptional({ example: "Pagamento nao confirmado" })
+  @IsOptional()
+  @IsString()
+  notas?: string;
+}
+
+export class BulkRejectCommissionDto extends BulkIdsDto {
   @ApiPropertyOptional({ example: "Pagamento nao confirmado" })
   @IsOptional()
   @IsString()

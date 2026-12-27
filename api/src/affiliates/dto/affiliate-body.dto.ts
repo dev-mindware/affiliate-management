@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { IsEmail, IsOptional, IsString, MinLength } from "class-validator";
+import { BulkIdsDto } from "../../common/dto/bulk-ids.dto";
 
 export class AffiliateCreateDto {
   @ApiProperty({ example: "Joao Cardoso" })
@@ -70,6 +71,12 @@ export class AffiliateAdminUpdateDto {
 }
 
 export class AffiliateStatusBodyDto {
+  @ApiProperty({ example: "active", enum: ["pending_approval", "active", "inactive", "suspended", "rejected"] })
+  @IsString()
+  status!: string;
+}
+
+export class BulkAffiliateStatusDto extends BulkIdsDto {
   @ApiProperty({ example: "active", enum: ["pending_approval", "active", "inactive", "suspended", "rejected"] })
   @IsString()
   status!: string;

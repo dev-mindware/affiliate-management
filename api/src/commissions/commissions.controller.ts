@@ -3,7 +3,8 @@ import { ApiBearerAuth, ApiTags, ApiOperation, ApiResponse, ApiParam } from "@ne
 import { UserRole } from "@prisma/client";
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
 import { Roles } from "../auth/decorators/roles.decorator";
-import { CommissionBodyDto, RejectCommissionDto } from "./dto/commission-body.dto";
+import { BulkIdsDto } from "../common/dto/bulk-ids.dto";
+import { BulkRejectCommissionDto, CommissionBodyDto, RejectCommissionDto } from "./dto/commission-body.dto";
 import { CommissionFilterDto } from "./dto/commission-filter.dto";
 import { CommissionsService } from "./commissions.service";
 
@@ -32,6 +33,20 @@ export class CommissionsController {
   @ApiResponse({ status: 403, description: "Forbidden." })
   create(@Body() body: CommissionBodyDto) {
     return this.commissions.create(body);
+  }
+
+  @Roles(UserRole.ADMIN)
+  @Post("admin/commissions/bulk-approve")
+  @ApiOperation({ summary: "Aprovar comissões em massa", description: "Aprova múltiplas comissões pendentes em lote." })
+  bulkApprove(@Body() body: BulkIdsDto) {
+    return this.commissions.bulkApprove(body.ids);
+  }
+
+  @Roles(UserRole.ADMIN)
+  @Post("admin/commissions/bulk-reject")
+  @ApiOperation({ summary: "Rejeitar comissões em massa", description: "Rejeita múltiplas comissões pendentes em lote." })
+  bulkReject(@Body() body: BulkRejectCommissionDto) {
+    return this.commissions.bulkReject(body.ids, body.notas);
   }
 
   @Roles(UserRole.ADMIN)

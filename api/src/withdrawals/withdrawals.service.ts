@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { runBulkAction } from "../common/bulk-action";
 import { CommissionStatus, WithdrawalStatus } from "@prisma/client";
 import { toWithdrawalStatus } from "../common/enum-mappers";
 import { dateRange, normalizePagination, orderBy, paginated } from "../common/filters/pagination";
@@ -158,5 +159,13 @@ export class WithdrawalsService {
     await this.mail.sendWithdrawalRejected(affiliate, updated, notes);
 
     return withdrawalDto(updated);
+  }
+
+  bulkApprove(ids: string[]) {
+    return runBulkAction(ids, (id) => this.approve(id));
+  }
+
+  bulkReject(ids: string[], notes?: string) {
+    return runBulkAction(ids, (id) => this.reject(id, notes));
   }
 }

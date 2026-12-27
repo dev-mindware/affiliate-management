@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
+import { runBulkAction } from "../common/bulk-action";
 import { CommissionSource, CommissionStatus } from "@prisma/client";
 import { dateRange, normalizePagination, orderBy, paginated } from "../common/filters/pagination";
 import { commissionDto } from "../common/serializers";
@@ -168,5 +169,13 @@ export class CommissionsService {
     }
 
     return commissionDto(updated);
+  }
+
+  bulkApprove(ids: string[]) {
+    return runBulkAction(ids, (id) => this.approve(id));
+  }
+
+  bulkReject(ids: string[], notas?: string) {
+    return runBulkAction(ids, (id) => this.reject(id, notas));
   }
 }
