@@ -1,6 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
-import { runBulkAction } from "../common/bulk-action";
-import { CommissionStatus, WithdrawalStatus } from "@prisma/client";
+import { CommissionStatus, Prisma, WithdrawalStatus } from "@prisma/client";
 import { toWithdrawalStatus } from "../common/enum-mappers";
 import { dateRange, normalizePagination, orderBy, paginated } from "../common/filters/pagination";
 import { withdrawalDto } from "../common/serializers";
@@ -68,13 +67,10 @@ export class WithdrawalsService {
 
     const valor = Number(withdrawal.valor || 0);
     const updated = await this.prisma.$transaction(async (tx) => {
-      const updated = await tx.withdrawalRequest.update({
-        where: { id },
-        data: {
-          status: WithdrawalStatus.APPROVED,
-          processedAt: new Date(),
-          ...(comprovativoUrl ? { comprovativoUrl } : {}),
-        },
+      const updated = await this.claimPending(tx, id, {
+        status: WithdrawalStatus.APPROVED,
+        processedAt: new Date(),
+        ...(comprovativoUrl ? { comprovativoUrl } : {}),
       });
       await tx.wallet.update({
         where: { affiliateId: withdrawal.affiliateId },
@@ -132,16 +128,32 @@ export class WithdrawalsService {
     return withdrawalDto(updated);
   }
 
+  /** Só um pedido consegue tirar o levantamento de PENDING; os restantes param aqui. */
+  private async claimPending(
+    tx: Prisma.TransactionClient,
+    id: string,
+    data: Prisma.WithdrawalRequestUpdateManyMutationInput,
+  ) {
+    const claimed = await tx.withdrawalRequest.updateMany({ where: { id, status: WithdrawalStatus.PENDING }, data });
+    if (claimed.count === 0) throw new BadRequestException("Levantamento ja foi processado");
+    return tx.withdrawalRequest.findUniqueOrThrow({ where: { id } });
+  }
+
   async reject(id: string, notes?: string) {
     const withdrawal = await this.prisma.withdrawalRequest.findUnique({ where: { id } });
     if (!withdrawal) throw new NotFoundException("Levantamento nao encontrado");
-    const updated = await this.prisma.withdrawalRequest.update({
-      where: { id },
-      data: { status: WithdrawalStatus.REJECTED, notasAdmin: notes, processedAt: new Date() },
-    });
-    await this.prisma.wallet.update({
-      where: { affiliateId: withdrawal.affiliateId },
-      data: { saldoDisponivel: { increment: withdrawal.valor } },
+    if (withdrawal.status !== WithdrawalStatus.PENDING) throw new BadRequestException("Levantamento ja foi processado");
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const updated = await this.claimPending(tx, id, {
+        status: WithdrawalStatus.REJECTED,
+        notasAdmin: notes,
+        processedAt: new Date(),
+      });
+      await tx.wallet.update({
+        where: { affiliateId: withdrawal.affiliateId },
+        data: { saldoDisponivel: { increment: withdrawal.valor } },
+      });
+      return updated;
     });
 
     const affiliate = await this.prisma.affiliate.findUnique({ where: { id: withdrawal.affiliateId } });
@@ -159,13 +171,5 @@ export class WithdrawalsService {
     await this.mail.sendWithdrawalRejected(affiliate, updated, notes);
 
     return withdrawalDto(updated);
-  }
-
-  bulkApprove(ids: string[]) {
-    return runBulkAction(ids, (id) => this.approve(id));
-  }
-
-  bulkReject(ids: string[], notes?: string) {
-    return runBulkAction(ids, (id) => this.reject(id, notes));
   }
 }

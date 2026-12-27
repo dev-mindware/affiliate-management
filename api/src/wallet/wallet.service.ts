@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
-import { WithdrawalStatus } from "@prisma/client";
+import { Prisma, WithdrawalStatus } from "@prisma/client";
 import { walletDto, withdrawalDto } from "../common/serializers";
 import { MailService } from "../mail/mail.service";
 import { PrismaService } from "../prisma/prisma.service";
@@ -56,21 +56,26 @@ export class WalletService {
     }
   }
 
-  async movePendingToAvailable(affiliateId: string, amount: number, tx: any = this.prisma) {
-    const wallet = await tx.wallet.upsert({ where: { affiliateId }, update: {}, create: { affiliateId } });
-    const oldBalance = Number(wallet.saldoDisponivel || 0);
-    const newBalance = oldBalance + amount;
-    const novoPendente = Math.max(0, Number(wallet.saldoPendente || 0) - amount);
-    await tx.wallet.update({
+  // Os métodos abaixo recebem sempre a transacção de quem muda o estado da comissão,
+  // para que o estado e o saldo mudem juntos. O decremento bloqueia a linha da carteira
+  // e só depois se corrige um eventual saldo negativo.
+  async movePendingToAvailable(affiliateId: string, amount: number, tx: Prisma.TransactionClient) {
+    await tx.wallet.upsert({ where: { affiliateId }, update: {}, create: { affiliateId } });
+    const wallet = await tx.wallet.update({
       where: { affiliateId },
       data: {
-        saldoPendente: novoPendente,
+        saldoPendente: { decrement: amount },
         saldoDisponivel: { increment: amount },
         totalGanho: { increment: amount },
       },
     });
+    if (Number(wallet.saldoPendente) < 0) {
+      await tx.wallet.update({ where: { affiliateId }, data: { saldoPendente: 0 } });
+    }
     await tx.affiliate.update({ where: { id: affiliateId }, data: { totalEarned: { increment: amount } } });
 
+    const newBalance = Number(wallet.saldoDisponivel || 0);
+    const oldBalance = newBalance - amount;
     if (oldBalance < WITHDRAWAL_MINIMUM && newBalance >= WITHDRAWAL_MINIMUM) {
       const affiliate = await tx.affiliate.findUnique({ where: { id: affiliateId } });
       if (affiliate?.email) {
@@ -82,25 +87,23 @@ export class WalletService {
     }
   }
 
-  async rejectPending(affiliateId: string, amount: number, tx: any = this.prisma) {
-    const wallet = await tx.wallet.findUnique({ where: { affiliateId } });
-    if (!wallet) return;
-    const novoPendente = Math.max(0, Number(wallet.saldoPendente || 0) - amount);
-    await tx.wallet.update({ where: { affiliateId }, data: { saldoPendente: novoPendente } });
+  async rejectPending(affiliateId: string, amount: number, tx: Prisma.TransactionClient) {
+    const changed = await tx.wallet.updateMany({ where: { affiliateId }, data: { saldoPendente: { decrement: amount } } });
+    if (changed.count === 0) return;
+    await tx.wallet.updateMany({ where: { affiliateId, saldoPendente: { lt: 0 } }, data: { saldoPendente: 0 } });
   }
 
   // Estorna uma comissao ja aprovada/disponivel (ex.: reembolso/chargeback da subscricao).
-  async reverseAvailable(affiliateId: string, amount: number, tx: any = this.prisma) {
-    const wallet = await tx.wallet.findUnique({ where: { affiliateId } });
-    if (!wallet) return;
-    const novoDisponivel = Math.max(0, Number(wallet.saldoDisponivel || 0) - amount);
-    const novoGanho = Math.max(0, Number(wallet.totalGanho || 0) - amount);
-    await tx.wallet.update({ where: { affiliateId }, data: { saldoDisponivel: novoDisponivel, totalGanho: novoGanho } });
-    const affiliate = await tx.affiliate.findUnique({ where: { id: affiliateId } });
-    if (affiliate) {
-      const novoEarned = Math.max(0, Number(affiliate.totalEarned || 0) - amount);
-      await tx.affiliate.update({ where: { id: affiliateId }, data: { totalEarned: novoEarned } });
-    }
+  async reverseAvailable(affiliateId: string, amount: number, tx: Prisma.TransactionClient) {
+    const changed = await tx.wallet.updateMany({
+      where: { affiliateId },
+      data: { saldoDisponivel: { decrement: amount }, totalGanho: { decrement: amount } },
+    });
+    if (changed.count === 0) return;
+    await tx.wallet.updateMany({ where: { affiliateId, saldoDisponivel: { lt: 0 } }, data: { saldoDisponivel: 0 } });
+    await tx.wallet.updateMany({ where: { affiliateId, totalGanho: { lt: 0 } }, data: { totalGanho: 0 } });
+    await tx.affiliate.updateMany({ where: { id: affiliateId }, data: { totalEarned: { decrement: amount } } });
+    await tx.affiliate.updateMany({ where: { id: affiliateId, totalEarned: { lt: 0 } }, data: { totalEarned: 0 } });
   }
 
   async getWallet(affiliateId: string) {

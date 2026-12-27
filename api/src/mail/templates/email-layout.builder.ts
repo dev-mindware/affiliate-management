@@ -360,6 +360,33 @@ export class MindgestEmailLayout {
     };
   }
 
+  // Convite para definir a palavra-passe (conta criada pela administração)
+  static renderPasswordSetup(data: { nomeCompleto?: string; setupUrl: string }): RenderedEmail {
+    const contentHtml = [
+      this.greeting(data.nomeCompleto || "Parceiro"),
+      this.paragraph(
+        `Foi criada uma conta para si no ${this.strong("Portal de Parceiros Mindware")}. Para começar a usá-la, defina a sua palavra-passe no botão abaixo.`,
+      ),
+      this.note(
+        "Importante:",
+        `este link é válido por ${this.strong("72 horas")} e só pode ser usado uma vez. Se expirar, peça outro na opção "Esqueceu a palavra-passe?" do portal.`,
+      ),
+    ].join("");
+
+    return {
+      subject: "Defina a sua palavra-passe — Portal de Parceiros Mindware",
+      html: this.render({
+        title: "Defina a sua palavra-passe.",
+        eyebrow: "Conta criada",
+        preheader: "A sua conta no Portal de Parceiros Mindware está pronta.",
+        contentHtml,
+        ctaText: "Definir palavra-passe",
+        ctaUrl: data.setupUrl,
+        afterCtaHtml: `<p style="margin: 0 0 22px 0; font-family: ${FONT}; font-size: 12px; line-height: 1.6; color: ${COLOR.muted}; word-break: break-all;">Se o botão não funcionar, copie este link para o navegador:<br><a href="${this.escape(data.setupUrl)}" style="color: ${COLOR.link};">${this.escape(data.setupUrl)}</a></p>`,
+      }),
+    };
+  }
+
   // =========================================================================
   // MODELO 4: Nova Comissão / Comissão Aprovada
   // =========================================================================

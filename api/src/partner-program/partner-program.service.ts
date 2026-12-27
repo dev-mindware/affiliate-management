@@ -363,12 +363,15 @@ export class PartnerProgramService {
       for (const commission of commissions) {
         const valor = Number(commission.valorComissao || 0);
         await this.prisma.$transaction(async (tx) => {
-          await tx.commission.update({ where: { id: commission.id }, data: { status: CommissionStatus.REJECTED, notas: notes || "Comissao invalidada pela subscricao" } });
-          if (commission.status === CommissionStatus.PENDING) {
+          // O estado pode ter mudado desde a leitura: cada tentativa só conta se a comissão ainda o tiver.
+          const data = { status: CommissionStatus.REJECTED, notas: notes || "Comissao invalidada pela subscricao" };
+          const pending = await tx.commission.updateMany({ where: { id: commission.id, status: CommissionStatus.PENDING }, data });
+          if (pending.count) {
             await this.wallet.rejectPending(commission.affiliateId, valor, tx);
-          } else {
-            await this.wallet.reverseAvailable(commission.affiliateId, valor, tx);
+            return;
           }
+          const approved = await tx.commission.updateMany({ where: { id: commission.id, status: CommissionStatus.APPROVED }, data });
+          if (approved.count) await this.wallet.reverseAvailable(commission.affiliateId, valor, tx);
         });
       }
     }
@@ -381,11 +384,19 @@ export class PartnerProgramService {
     const commissions = await this.prisma.commission.findMany({
       where: { source: CommissionSource.PARTNER_PROGRAM, status: CommissionStatus.PENDING, availableAt: { lte: new Date() } },
     });
+    let released = 0;
     for (const commission of commissions) {
-      await this.prisma.commission.update({ where: { id: commission.id }, data: { status: CommissionStatus.APPROVED, approvedAt: new Date() } });
-      await this.wallet.movePendingToAvailable(commission.affiliateId, Number(commission.valorComissao || 0));
+      await this.prisma.$transaction(async (tx) => {
+        const claimed = await tx.commission.updateMany({
+          where: { id: commission.id, status: CommissionStatus.PENDING },
+          data: { status: CommissionStatus.APPROVED, approvedAt: new Date() },
+        });
+        if (claimed.count === 0) return;
+        await this.wallet.movePendingToAvailable(commission.affiliateId, Number(commission.valorComissao || 0), tx);
+        released += 1;
+      });
     }
-    return commissions.length;
+    return released;
   }
 
   async summary(affiliate: any) {

@@ -1,8 +1,7 @@
 import "dotenv/config";
-import { PrismaClient, UserRole, PartnerPlanCode } from "@prisma/client";
+import { PrismaClient, PartnerPlanCode } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
-import * as bcrypt from "bcryptjs";
 
 function databaseUrl() {
   if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
@@ -18,32 +17,7 @@ async function main() {
   const pool = new Pool({ connectionString: databaseUrl() });
   const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
 
-  const email = (process.env.FIRST_ADMIN_EMAIL || "admin@mindware.ao").trim().toLowerCase();
-  const password = process.env.FIRST_ADMIN_PASSWORD || "admin-password";
-  const passwordHash = await bcrypt.hash(password, 10);
-  const adminUser = await prisma.user.upsert({
-    where: { email },
-    update: {
-      passwordHash,
-      role: UserRole.ADMIN,
-      isActive: true,
-    },
-    create: {
-      email,
-      passwordHash,
-      role: UserRole.ADMIN,
-      isActive: true,
-    },
-  });
-
-  // O administrador gere a plataforma e não deve constar como afiliado parceiro.
-  // Caso exista um registo indevido de afiliado para o admin, removemo-lo.
-  const adminAffiliate = await prisma.affiliate.findFirst({
-    where: { OR: [{ userId: adminUser.id }, { email: adminUser.email }] },
-  });
-  if (adminAffiliate) {
-    await prisma.affiliate.delete({ where: { id: adminAffiliate.id } });
-  }
+  // A conta de administrador é criada e sincronizada pela API ao arrancar (AuthService.initAdminFromEnv).
 
   // Helper para normalização de nomes (insensível a maiúsculas, acentos e espaços)
   const normalize = (text: string) =>

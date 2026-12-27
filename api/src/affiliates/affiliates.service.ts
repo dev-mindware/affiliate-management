@@ -2,8 +2,10 @@ import { BadRequestException, Injectable, NotFoundException } from "@nestjs/comm
 import { runBulkAction } from "../common/bulk-action";
 import { AffiliateStatus, UserRole } from "@prisma/client";
 import * as bcrypt from "bcryptjs";
+import { AuthService } from "../auth/auth.service";
 import { toAffiliateStatus, toCertificationStatus, toPartnerLevel, toPartnerType } from "../common/enum-mappers";
 import { dateRange, normalizePagination, orderBy, paginated } from "../common/filters/pagination";
+import { isKnownPassword, randomPassword } from "../common/security/credentials";
 import { affiliateDto } from "../common/serializers";
 import { PrismaService } from "../prisma/prisma.service";
 import { WalletService } from "../wallet/wallet.service";
@@ -20,6 +22,7 @@ export class AffiliatesService {
     private prisma: PrismaService,
     private wallet: WalletService,
     private mail: MailService,
+    private auth: AuthService,
   ) {}
 
   async list(filter: AffiliateFilterDto) {
@@ -105,7 +108,11 @@ export class AffiliatesService {
       }
     }
 
-    const affiliate = await this.prisma.$transaction(async (tx) => {
+    if (body.password && isKnownPassword(body.password)) {
+      throw new BadRequestException("Escolha outra palavra-passe. Esta não é permitida.");
+    }
+
+    const { affiliate, user } = await this.prisma.$transaction(async (tx) => {
       let code = affiliateCode();
       while (await tx.affiliate.findUnique({ where: { codigoAfiliado: code } })) {
         code = affiliateCode();
@@ -114,13 +121,13 @@ export class AffiliatesService {
       const user = await tx.user.create({
         data: {
           email,
-          passwordHash: await bcrypt.hash(body.password || "Mindware123", 10),
+          passwordHash: await bcrypt.hash(body.password || randomPassword(), 10),
           role: UserRole.AFFILIATE,
           isActive: true,
         },
       });
 
-      return tx.affiliate.create({
+      const affiliate = await tx.affiliate.create({
         data: {
           userId: user.id,
           nomeCompleto: body.nome_completo,
@@ -133,10 +140,16 @@ export class AffiliatesService {
           approvedAt: body.status === "active" || !body.status ? new Date() : undefined,
         },
       });
+      return { affiliate, user };
     });
 
     if (affiliate.status === AffiliateStatus.ACTIVE) {
       await this.wallet.ensureWallet(affiliate.id);
+    }
+
+    // Sem palavra-passe definida pelo administrador, o parceiro recebe um link para criar a sua.
+    if (!body.password) {
+      await this.auth.sendPasswordSetup(user, affiliate.nomeCompleto);
     }
 
     return affiliateDto(affiliate);

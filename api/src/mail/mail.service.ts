@@ -127,6 +127,13 @@ export class MailService {
     await this.send({ to: user.email, subject, html });
   }
 
+  /** Convite para o parceiro definir a palavra-passe de uma conta criada pela administração. */
+  async sendPasswordSetup(user: { email: string; nome?: string }, setupUrl: string): Promise<void> {
+    if (!user.email) return;
+    const { subject, html } = MindgestEmailLayout.renderPasswordSetup({ nomeCompleto: user.nome, setupUrl });
+    await this.send({ to: user.email, subject, html });
+  }
+
   /**
    * 4. Email de Nova Comissão ou Comissão Aprovada
    */

@@ -36,7 +36,7 @@ export class LoginDto {
   @IsEmail()
   email!: string;
 
-  @ApiProperty({ example: "admin-password" })
+  @ApiProperty({ example: "a-sua-palavra-passe" })
   @IsString()
   password!: string;
 }
@@ -52,7 +52,7 @@ export class FormLoginDto {
   @IsEmail()
   email?: string;
 
-  @ApiProperty({ example: "admin-password" })
+  @ApiProperty({ example: "a-sua-palavra-passe" })
   @IsString()
   password!: string;
 }
@@ -75,6 +75,10 @@ export class ResetPasswordDto {
 }
 
 export class ChangePasswordDto {
+  @ApiProperty({ example: "a-sua-palavra-passe-actual" })
+  @IsString()
+  current_password!: string;
+
   @ApiProperty({ example: "nova-senha-segura-123" })
   @IsString()
   @MinLength(6)
