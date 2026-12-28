@@ -1,5 +1,6 @@
 import { BadRequestException } from "@nestjs/common";
 import { BaseFilterDto } from "../dto/filter.dto";
+import { luandaDayEnd, parseLuandaDay } from "../luanda-time";
 
 export function normalizePagination(filter: BaseFilterDto) {
   const page = Math.max(1, Number(filter.page || 1));
@@ -9,8 +10,12 @@ export function normalizePagination(filter: BaseFilterDto) {
 
 export function dateRange(filter: BaseFilterDto) {
   const createdAt: Record<string, Date> = {};
-  if (filter.createdFrom) createdAt.gte = new Date(filter.createdFrom);
-  if (filter.createdTo) createdAt.lte = new Date(filter.createdTo);
+  if (filter.createdFrom) createdAt.gte = parseLuandaDay(filter.createdFrom) ?? new Date(filter.createdFrom);
+  if (filter.createdTo) {
+    // Uma data sem hora inclui o dia inteiro; caso contrário o último dia ficava de fora.
+    const day = parseLuandaDay(filter.createdTo);
+    createdAt.lte = day ? luandaDayEnd(day) : new Date(filter.createdTo);
+  }
   return Object.keys(createdAt).length ? { createdAt } : {};
 }
 

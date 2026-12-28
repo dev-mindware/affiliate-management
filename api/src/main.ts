@@ -68,6 +68,8 @@ async function bootstrap() {
       return callback(null, false);
     },
     credentials: true,
+    // Sem isto o browser repete o pedido OPTIONS antes de quase todas as chamadas à API.
+    maxAge: 7200,
   });
   app.useGlobalFilters(new AllExceptionsFilter());
   app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
