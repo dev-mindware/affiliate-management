@@ -3,8 +3,19 @@ import {
   AffiliateStatus,
   CommissionStatus,
   PartnerSubscriptionStatus,
+  Prisma,
+  UserRole,
   WithdrawalStatus,
 } from "@prisma/client";
+import {
+  DAY_MS,
+  luandaDate,
+  luandaDayEnd,
+  luandaDayKey,
+  luandaDayStart,
+  luandaMonthKey,
+  parseLuandaDay,
+} from "../common/luanda-time";
 import { PrismaService } from "../prisma/prisma.service";
 import { AdminDashboardPeriod, AdminDashboardQueryDto } from "./dto/admin-dashboard-query.dto";
 
@@ -22,40 +33,8 @@ const MONTH_LABELS = [
   "Jul", "Ago", "Set", "Out", "Nov", "Dez",
 ];
 
-function startOfDay(date: Date): Date {
-  const d = new Date(date);
-  d.setHours(0, 0, 0, 0);
-  return d;
-}
-
-function endOfDay(date: Date): Date {
-  const d = new Date(date);
-  d.setHours(23, 59, 59, 999);
-  return d;
-}
-
-function formatIsoDate(date: Date): string {
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0"),
-  ].join("-");
-}
-
-function formatDayLabel(date: Date): string {
-  return `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}`;
-}
-
-function formatMonthKey(date: Date): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
-}
-
-function parseDateParam(value?: string): Date | null {
-  if (!value) return null;
-  const parts = value.split("-").map(Number);
-  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return null;
-  return new Date(parts[0], parts[1] - 1, parts[2]);
-}
+// A lista de afiliados também não mostra administradores; os números têm de coincidir.
+const PARTNERS_ONLY = { NOT: { user: { role: UserRole.ADMIN } } } satisfies Prisma.AffiliateWhereInput;
 
 @Injectable()
 export class AdminDashboardService {
@@ -63,95 +42,78 @@ export class AdminDashboardService {
 
   resolveDateRange(query?: AdminDashboardQueryDto, nowRef = new Date()): ResolvedDateRange {
     const period: AdminDashboardPeriod = query?.period || (query?.from || query?.to ? "custom" : "30d");
-    const todayStart = startOfDay(nowRef);
-    const todayEnd = endOfDay(nowRef);
+    const { year, month, day } = luandaDate(nowRef);
+    const daysAgo = (days: number) => luandaDayStart(year, month, day - days);
 
     let from: Date;
-    let to: Date = todayEnd;
+    let to: Date = luandaDayEnd(nowRef);
 
     if (period === "custom" && (query?.from || query?.to)) {
-      const parsedFrom = parseDateParam(query?.from);
-      const parsedTo = parseDateParam(query?.to);
-      from = startOfDay(parsedFrom ?? new Date(todayStart.getTime() - 29 * 86_400_000));
-      to = endOfDay(parsedTo ?? todayEnd);
+      const lastDay = parseLuandaDay(query?.to) ?? daysAgo(0);
+      from = parseLuandaDay(query?.from) ?? new Date(lastDay.getTime() - 29 * DAY_MS);
+      to = luandaDayEnd(lastDay);
       if (from > to) {
-        const swapped = startOfDay(to);
-        to = endOfDay(from);
-        from = swapped;
+        to = luandaDayEnd(from);
+        from = lastDay;
       }
     } else if (period === "today") {
-      from = todayStart;
-      to = todayEnd;
+      from = daysAgo(0);
     } else if (period === "7d") {
-      from = new Date(todayStart);
-      from.setDate(from.getDate() - 6);
+      from = daysAgo(6);
     } else if (period === "90d") {
-      from = new Date(todayStart);
-      from.setDate(from.getDate() - 89);
+      from = daysAgo(89);
     } else if (period === "this_month") {
-      from = new Date(todayStart.getFullYear(), todayStart.getMonth(), 1);
+      from = luandaDayStart(year, month, 1);
     } else if (period === "this_year") {
-      from = new Date(todayStart.getFullYear(), 0, 1);
+      from = luandaDayStart(year, 0, 1);
     } else {
       // 30d default
-      from = new Date(todayStart);
-      from.setDate(from.getDate() - 29);
+      from = daysAgo(29);
     }
 
-    const durationMs = Math.max(86_400_000, to.getTime() - from.getTime() + 1);
+    const durationMs = to.getTime() - from.getTime() + 1;
     const prevTo = new Date(from.getTime() - 1);
-    const prevFrom = startOfDay(new Date(prevTo.getTime() - durationMs + 1));
-
-    const spanDays = Math.ceil(durationMs / 86_400_000);
-    const granularity: "day" | "month" = spanDays > 95 ? "month" : "day";
+    const prevFrom = new Date(from.getTime() - durationMs);
+    const granularity: "day" | "month" = durationMs / DAY_MS > 95 ? "month" : "day";
 
     return { period, from, to, prevFrom, prevTo, granularity };
   }
 
   private buildBuckets(range: ResolvedDateRange): Array<{ key: string; date: string; label: string }> {
     const buckets: Array<{ key: string; date: string; label: string }> = [];
+    const start = luandaDate(range.from);
     if (range.granularity === "month") {
-      const cursor = new Date(range.from.getFullYear(), range.from.getMonth(), 1);
-      const limit = new Date(range.to.getFullYear(), range.to.getMonth(), 1);
-      while (cursor <= limit) {
-        const key = formatMonthKey(cursor);
-        buckets.push({
-          key,
-          date: `${key}-01`,
-          label: `${MONTH_LABELS[cursor.getMonth()]}/${String(cursor.getFullYear()).slice(-2)}`,
-        });
-        cursor.setMonth(cursor.getMonth() + 1);
+      for (let i = 0; ; i++) {
+        const cursor = luandaDayStart(start.year, start.month + i, 1);
+        if (cursor > range.to) break;
+        const { year, month } = luandaDate(cursor);
+        const key = luandaMonthKey(cursor);
+        buckets.push({ key, date: `${key}-01`, label: `${MONTH_LABELS[month]}/${String(year).slice(-2)}` });
       }
     } else {
-      const cursor = startOfDay(range.from);
-      const limit = startOfDay(range.to);
-      while (cursor <= limit) {
-        const key = formatIsoDate(cursor);
-        buckets.push({
-          key,
-          date: key,
-          label: formatDayLabel(cursor),
-        });
-        cursor.setDate(cursor.getDate() + 1);
+      for (let i = 0; ; i++) {
+        const cursor = luandaDayStart(start.year, start.month, start.day + i);
+        if (cursor > range.to) break;
+        const key = luandaDayKey(cursor);
+        const [, month, day] = key.split("-");
+        buckets.push({ key, date: key, label: `${day}/${month}` });
       }
     }
     return buckets;
   }
 
   private bucketKey(date: Date, granularity: "day" | "month"): string {
-    return granularity === "month" ? formatMonthKey(date) : formatIsoDate(date);
+    return granularity === "month" ? luandaMonthKey(date) : luandaDayKey(date);
   }
 
   async getKpis(query?: AdminDashboardQueryDto) {
     const range = this.resolveDateRange(query);
-    const startOfMonth = new Date();
-    startOfMonth.setDate(1);
-    startOfMonth.setHours(0, 0, 0, 0);
+    const today = luandaDate(new Date());
+    const startOfMonth = luandaDayStart(today.year, today.month, 1);
+    const inPeriod = { gte: range.from, lte: range.to };
 
     const [
-      totalAffiliates,
-      activeAffiliates,
-      pendingApprovals,
+      affiliatesByStatus,
       pendingCommissions,
       pendingWithdrawals,
       paidWithdrawalsMonth,
@@ -159,48 +121,44 @@ export class AdminDashboardService {
       newAffiliatesPrevPeriod,
       approvedAffiliatesPeriod,
       leadsPeriod,
-      commissionsPeriod,
+      commissionsByStatus,
       paidWithdrawalsPeriod,
     ] = await Promise.all([
-      this.prisma.affiliate.count(),
-      this.prisma.affiliate.count({ where: { status: AffiliateStatus.ACTIVE } }),
-      this.prisma.affiliate.count({ where: { status: AffiliateStatus.PENDING_APPROVAL } }),
-      this.prisma.commission.findMany({
+      this.prisma.affiliate.groupBy({ by: ["status"], where: PARTNERS_ONLY, _count: { _all: true } }),
+      this.prisma.commission.aggregate({
         where: { status: CommissionStatus.PENDING },
-        select: { valorComissao: true },
+        _sum: { valorComissao: true },
       }),
-      this.prisma.withdrawalRequest.findMany({
+      this.prisma.withdrawalRequest.aggregate({
         where: { status: WithdrawalStatus.PENDING },
-        select: { valor: true },
+        _sum: { valor: true },
+        _count: { _all: true },
       }),
-      this.prisma.withdrawalRequest.findMany({
+      this.prisma.withdrawalRequest.aggregate({
         where: { status: WithdrawalStatus.APPROVED, processedAt: { gte: startOfMonth } },
-        select: { valor: true },
+        _sum: { valor: true },
       }),
+      this.prisma.affiliate.count({ where: { ...PARTNERS_ONLY, createdAt: inPeriod } }),
       this.prisma.affiliate.count({
-        where: { createdAt: { gte: range.from, lte: range.to } },
+        where: { ...PARTNERS_ONLY, createdAt: { gte: range.prevFrom, lte: range.prevTo } },
       }),
-      this.prisma.affiliate.count({
-        where: { createdAt: { gte: range.prevFrom, lte: range.prevTo } },
+      this.prisma.affiliate.count({ where: { ...PARTNERS_ONLY, approvedAt: inPeriod } }),
+      this.prisma.leadNotification.count({ where: { createdAt: inPeriod } }),
+      this.prisma.commission.groupBy({
+        by: ["status"],
+        where: { createdAt: inPeriod },
+        _sum: { valorComissao: true },
       }),
-      this.prisma.affiliate.count({
-        where: { approvedAt: { gte: range.from, lte: range.to } },
-      }),
-      this.prisma.leadNotification.count({
-        where: { createdAt: { gte: range.from, lte: range.to } },
-      }),
-      this.prisma.commission.findMany({
-        where: { createdAt: { gte: range.from, lte: range.to } },
-        select: { valorComissao: true, status: true },
-      }),
-      this.prisma.withdrawalRequest.findMany({
-        where: {
-          status: WithdrawalStatus.APPROVED,
-          processedAt: { gte: range.from, lte: range.to },
-        },
-        select: { valor: true },
+      this.prisma.withdrawalRequest.aggregate({
+        where: { status: WithdrawalStatus.APPROVED, processedAt: inPeriod },
+        _sum: { valor: true },
       }),
     ]);
+
+    const countByStatus = (status: AffiliateStatus) =>
+      affiliatesByStatus.find((row) => row.status === status)?._count._all ?? 0;
+    const sumCommissions = (rows: typeof commissionsByStatus) =>
+      rows.reduce((sum, row) => sum + Number(row._sum.valorComissao || 0), 0);
 
     const newAffiliatesDeltaPercent =
       newAffiliatesPrevPeriod === 0
@@ -216,28 +174,19 @@ export class AdminDashboardService {
 
     return {
       // Global snapshot (backwards-compatible)
-      total_affiliates: totalAffiliates,
-      active_affiliates: activeAffiliates,
-      pending_approvals: pendingApprovals,
-      pending_commissions_kz: pendingCommissions.reduce(
-        (sum, item) => sum + Number(item.valorComissao || 0),
-        0,
-      ),
-      pending_withdrawals_kz: pendingWithdrawals.reduce(
-        (sum, item) => sum + Number(item.valor || 0),
-        0,
-      ),
-      pending_withdrawals_count: pendingWithdrawals.length,
-      total_paid_month_kz: paidWithdrawalsMonth.reduce(
-        (sum, item) => sum + Number(item.valor || 0),
-        0,
-      ),
+      total_affiliates: affiliatesByStatus.reduce((sum, row) => sum + row._count._all, 0),
+      active_affiliates: countByStatus(AffiliateStatus.ACTIVE),
+      pending_approvals: countByStatus(AffiliateStatus.PENDING_APPROVAL),
+      pending_commissions_kz: Number(pendingCommissions._sum.valorComissao || 0),
+      pending_withdrawals_kz: Number(pendingWithdrawals._sum.valor || 0),
+      pending_withdrawals_count: pendingWithdrawals._count._all,
+      total_paid_month_kz: Number(paidWithdrawalsMonth._sum.valor || 0),
 
       // Period-scoped metrics
       period: {
         key: range.period,
-        from: formatIsoDate(range.from),
-        to: formatIsoDate(range.to),
+        from: luandaDayKey(range.from),
+        to: luandaDayKey(range.to),
         granularity: range.granularity,
       },
       new_affiliates_period: newAffiliatesPeriod,
@@ -246,23 +195,20 @@ export class AdminDashboardService {
       approved_affiliates_period: approvedAffiliatesPeriod,
       approval_rate_percent: approvalRatePercent,
       leads_period: leadsPeriod,
-      commissions_generated_period_kz: commissionsPeriod.reduce(
-        (sum, item) => sum + Number(item.valorComissao || 0),
-        0,
+      commissions_generated_period_kz: sumCommissions(commissionsByStatus),
+      commissions_approved_period_kz: sumCommissions(
+        commissionsByStatus.filter(
+          (row) => row.status === CommissionStatus.APPROVED || row.status === CommissionStatus.PAID,
+        ),
       ),
-      commissions_approved_period_kz: commissionsPeriod
-        .filter((item) => item.status === CommissionStatus.APPROVED || item.status === CommissionStatus.PAID)
-        .reduce((sum, item) => sum + Number(item.valorComissao || 0), 0),
-      withdrawals_paid_period_kz: paidWithdrawalsPeriod.reduce(
-        (sum, item) => sum + Number(item.valor || 0),
-        0,
-      ),
+      withdrawals_paid_period_kz: Number(paidWithdrawalsPeriod._sum.valor || 0),
     };
   }
 
   async getAnalytics(query?: AdminDashboardQueryDto) {
     const range = this.resolveDateRange(query);
     const buckets = this.buildBuckets(range);
+    const inPeriod = { gte: range.from, lte: range.to };
 
     const [
       affiliatesCreated,
@@ -272,57 +218,54 @@ export class AdminDashboardService {
       leadsInPeriod,
       statusGroups,
       levelGroups,
-      activeSubscriptions,
+      topGroups,
     ] = await Promise.all([
       this.prisma.affiliate.findMany({
-        where: { createdAt: { gte: range.from, lte: range.to } },
+        where: { ...PARTNERS_ONLY, createdAt: inPeriod },
         select: { createdAt: true },
       }),
       this.prisma.affiliate.findMany({
-        where: { approvedAt: { gte: range.from, lte: range.to } },
+        where: { ...PARTNERS_ONLY, approvedAt: inPeriod },
         select: { approvedAt: true },
       }),
       this.prisma.commission.findMany({
-        where: { createdAt: { gte: range.from, lte: range.to } },
-        select: {
-          affiliateId: true,
-          createdAt: true,
-          valorComissao: true,
-          affiliate: {
-            select: {
-              id: true,
-              nomeCompleto: true,
-              codigoAfiliado: true,
-              partnerLevel: true,
-            },
-          },
-        },
+        where: { createdAt: inPeriod },
+        select: { createdAt: true, valorComissao: true },
       }),
       this.prisma.withdrawalRequest.findMany({
-        where: {
-          status: WithdrawalStatus.APPROVED,
-          processedAt: { gte: range.from, lte: range.to },
-        },
+        where: { status: WithdrawalStatus.APPROVED, processedAt: inPeriod },
         select: { processedAt: true, valor: true },
       }),
       this.prisma.leadNotification.findMany({
-        where: { createdAt: { gte: range.from, lte: range.to } },
+        where: { createdAt: inPeriod },
         select: { createdAt: true },
       }),
-      this.prisma.affiliate.groupBy({
-        by: ["status"],
-        _count: { _all: true },
-      }),
-      this.prisma.affiliate.groupBy({
-        by: ["partnerLevel"],
-        _count: { _all: true },
-      }),
-      this.prisma.partnerSubscription.groupBy({
+      this.prisma.affiliate.groupBy({ by: ["status"], where: PARTNERS_ONLY, _count: { _all: true } }),
+      this.prisma.affiliate.groupBy({ by: ["partnerLevel"], where: PARTNERS_ONLY, _count: { _all: true } }),
+      this.prisma.commission.groupBy({
         by: ["affiliateId"],
-        where: { status: PartnerSubscriptionStatus.ACTIVE },
+        where: { createdAt: inPeriod },
+        _sum: { valorComissao: true },
         _count: { _all: true },
+        orderBy: { _sum: { valorComissao: "desc" } },
+        take: 5,
       }),
     ]);
+
+    const topIds = topGroups.map((row) => row.affiliateId);
+    const [topProfiles, topSubscriptions] = topIds.length
+      ? await Promise.all([
+          this.prisma.affiliate.findMany({
+            where: { id: { in: topIds } },
+            select: { id: true, nomeCompleto: true, codigoAfiliado: true, partnerLevel: true },
+          }),
+          this.prisma.partnerSubscription.groupBy({
+            by: ["affiliateId"],
+            where: { affiliateId: { in: topIds }, status: PartnerSubscriptionStatus.ACTIVE },
+            _count: { _all: true },
+          }),
+        ])
+      : [[], []];
 
     const regMap = new Map<string, { registrations: number; approvals: number }>();
     const finMap = new Map<string, { commissions_kz: number; withdrawals_kz: number }>();
@@ -347,47 +290,9 @@ export class AdminDashboardService {
       if (entry) entry.approvals += 1;
     }
 
-    const activeClientsByAffiliate = new Map<string, number>();
-    for (const row of activeSubscriptions) {
-      activeClientsByAffiliate.set(row.affiliateId, row._count._all);
-    }
-
-    const topMap = new Map<
-      string,
-      {
-        id: string;
-        nome_completo: string;
-        codigo_afiliado: string;
-        partner_level: string;
-        commissions_period_kz: number;
-        conversions_period: number;
-        active_clients: number;
-      }
-    >();
-
     for (const c of commissionsInPeriod) {
-      const k = this.bucketKey(c.createdAt, range.granularity);
-      const fin = finMap.get(k);
-      const amount = Number(c.valorComissao || 0);
-      if (fin) fin.commissions_kz += amount;
-
-      if (c.affiliate) {
-        const existing = topMap.get(c.affiliate.id);
-        if (existing) {
-          existing.commissions_period_kz += amount;
-          existing.conversions_period += 1;
-        } else {
-          topMap.set(c.affiliate.id, {
-            id: c.affiliate.id,
-            nome_completo: c.affiliate.nomeCompleto,
-            codigo_afiliado: c.affiliate.codigoAfiliado,
-            partner_level: String(c.affiliate.partnerLevel).toLowerCase(),
-            commissions_period_kz: amount,
-            conversions_period: 1,
-            active_clients: activeClientsByAffiliate.get(c.affiliate.id) || 0,
-          });
-        }
-      }
+      const fin = finMap.get(this.bucketKey(c.createdAt, range.granularity));
+      if (fin) fin.commissions_kz += Number(c.valorComissao || 0);
     }
 
     for (const w of withdrawalsPaidInPeriod) {
@@ -432,15 +337,25 @@ export class AdminDashboardService {
       count: g._count._all,
     }));
 
-    const top_affiliates = Array.from(topMap.values())
-      .sort((a, b) => b.commissions_period_kz - a.commissions_period_kz)
-      .slice(0, 5);
+    const top_affiliates = topGroups.flatMap((row) => {
+      const profile = topProfiles.find((item) => item.id === row.affiliateId);
+      if (!profile) return [];
+      return {
+        id: profile.id,
+        nome_completo: profile.nomeCompleto,
+        codigo_afiliado: profile.codigoAfiliado,
+        partner_level: String(profile.partnerLevel).toLowerCase(),
+        commissions_period_kz: Number(row._sum.valorComissao || 0),
+        conversions_period: row._count._all,
+        active_clients: topSubscriptions.find((item) => item.affiliateId === row.affiliateId)?._count._all ?? 0,
+      };
+    });
 
     return {
       period: {
         key: range.period,
-        from: formatIsoDate(range.from),
-        to: formatIsoDate(range.to),
+        from: luandaDayKey(range.from),
+        to: luandaDayKey(range.to),
         granularity: range.granularity,
       },
       registrations_series,

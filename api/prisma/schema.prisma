@@ -166,6 +166,8 @@ model Affiliate {
   certification       PartnerCertification?
 
   @@index([utmCampaign, createdAt])
+  @@index([createdAt])
+  @@index([approvedAt])
   @@map("affiliates")
 }
 
@@ -198,6 +200,7 @@ model LeadNotification {
   updatedAt      DateTime    @updatedAt @map("updated_at")
   commissions    Commission[]
 
+  @@index([createdAt])
   @@map("lead_notifications")
 }
 
@@ -227,6 +230,8 @@ model Commission {
   paidAt                DateTime?         @map("paid_at")
   externalEventId       String?           @unique @map("external_event_id")
 
+  @@index([createdAt])
+  @@index([status])
   @@map("commissions")
 }
 
@@ -267,6 +272,7 @@ model WithdrawalRequest {
   createdAt       DateTime         @default(now()) @map("created_at")
   processedAt     DateTime?        @map("processed_at")
 
+  @@index([status, processedAt])
   @@map("withdrawal_requests")
 }
 
@@ -310,6 +316,7 @@ model PartnerSubscription {
   updatedAt         DateTime                  @updatedAt @map("updated_at")
   commissions       Commission[]
 
+  @@index([affiliateId, status])
   @@map("partner_subscriptions")
 }
 

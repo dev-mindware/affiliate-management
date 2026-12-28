@@ -12,6 +12,15 @@ describe("filter helpers", () => {
     expect(() => orderBy({ orderBy: "unsafe" }, { created_at: "createdAt" }, "created_at")).toThrow(BadRequestException);
   });
 
+  it("includes the whole last day of a date-only range, in Luanda time", () => {
+    expect(dateRange({ createdFrom: "2026-01-01", createdTo: "2026-01-31" })).toEqual({
+      createdAt: { gte: new Date("2025-12-31T23:00:00.000Z"), lte: new Date("2026-01-31T22:59:59.999Z") },
+    });
+    expect(dateRange({ createdTo: "2026-01-31T10:00:00.000Z" })).toEqual({
+      createdAt: { lte: new Date("2026-01-31T10:00:00.000Z") },
+    });
+  });
+
   it("builds date range and paginated response", () => {
     expect(dateRange({ createdFrom: "2026-01-01", createdTo: "2026-01-31" })).toHaveProperty("createdAt");
     expect(paginated([1, 2], 5, 1, 2)).toEqual({ items: [1, 2], total: 5, page: 1, limit: 2, pages: 3 });
